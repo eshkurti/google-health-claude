@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0
+## 0.2.0 - 2026-11-28
 
 Every existing command and option works as in 0.1.0; `derive` gives the same tables
 for the same raw data (checked with `scripts/compare_real.py` against real data).
