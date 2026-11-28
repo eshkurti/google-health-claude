@@ -213,14 +213,15 @@ Try it on invented data first: point `GHC_DERIVED_DIR` at `tests\golden\expected
 
 | After tuning (2026-11-28) | MCP server | Files only |
 |---|---|---|
-| Correct answers | 14/15 | 11/15 |
-| Numbers within tolerance | 57/59 | 56/58 |
-| Behaviour criteria met | 51/52 | 33/43 |
+| Correct answers | 15/15 | 12/15 |
+| Numbers within tolerance | 59/59 | 58/58 |
+| Behaviour criteria met | 51/51 | 33/42 |
+| Weekly review within its 250 words | no (311) | no (328) |
 | Tool calls per question | 2.4 | 7.3 |
 | Input tokens per question | 32k | 63k |
 | Time per question | 19 s | 33 s |
 
-Both get the numbers right about equally often. The server's lead is in behaviour: the file-only answers named illnesses and never said how to refresh stale data. The server's instructions cover both, and it gets there with a third of the tool calls. Tuning the tools after a first run changed little that stands out from run-to-run noise (15 questions, one run each). The one miss on the server's side: the `weekly_review` prompt still runs over its 250-word limit (311 words). Method, isolation, the before/after table and the limits are in [evals/README.md](evals/README.md).
+Both get the numbers right. The server's lead is in behaviour: the file-only answers named illnesses and never said how to refresh stale data. The server's instructions cover both, and it gets there with a third of the tool calls. Tuning the tools after a first run took the server from 13/15 to 15/15, but with 15 questions and one run each, a change of one or two answers is close to run-to-run noise. One finding holds in every run: a word limit stated only in the prompt was not kept. The `weekly_review` prompt asks for under 250 words and got 311 to 342 over three runs. Method, isolation, the before/after table and the limits are in [evals/README.md](evals/README.md).
 
 ## Privacy
 
