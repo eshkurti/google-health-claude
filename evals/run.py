@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -41,9 +42,20 @@ EXPECTED_SERVERS = {"mcp": [claude_cli.MCP_SERVER], "files": []}
 def scrub(text: str, *folders: Path) -> str:
     """Local paths out of stored text: the run's folders, then the home folder."""
     for folder, label in [*((f, "<workdir>") for f in folders), (Path.home(), "~")]:
-        for spelling in {str(folder), folder.as_posix(), str(folder).replace("\\", "\\\\")}:
+        spellings = {
+            str(folder),
+            folder.as_posix(),
+            str(folder).replace("\\", "\\\\"),
+            dashed(folder),  # how ~/.claude/projects names a folder (memory paths)
+        }
+        for spelling in sorted(spellings, key=len, reverse=True):
             text = text.replace(spelling, label)
     return text
+
+
+def dashed(folder: Path) -> str:
+    """A path as Claude Code's project folder name: every non-alphanumeric becomes '-'."""
+    return re.sub(r"[^A-Za-z0-9]", "-", str(folder))
 
 
 def answer(q: Question, setup: str, opts: argparse.Namespace, transcript: Path) -> CallResult:

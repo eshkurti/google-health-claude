@@ -275,9 +275,11 @@ def test_the_server_reads_the_eval_dataset_without_auto_pull(
 
 
 def test_scrub_replaces_local_paths(tmp_path: Path) -> None:
-    text = f"read {tmp_path / 'daily.csv'} and {Path.home() / 'x'}"
+    memory = f"{Path.home() / '.claude' / 'projects' / run.dashed(tmp_path)}"
+    text = f"read {tmp_path / 'daily.csv'} and {Path.home() / 'x'} and {memory}"
     clean = run.scrub(text, tmp_path)
     assert str(tmp_path) not in clean and str(Path.home()) not in clean
+    assert run.dashed(Path.home()) not in clean
     assert "<workdir>" in clean and "~" in clean
 
 
