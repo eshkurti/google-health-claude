@@ -180,8 +180,9 @@ Description:
 
 > Reports how far the health data reaches and how far it can be trusted: the first and last
 > day, the last day whose values are final (complete_through), partial days that can still
-> change, calendar days with no data at all, days missing individual metrics, record counts
-> and when the data was last fetched (UTC). Call it when the user asks whether the data is
+> change, calendar days with no data at all, days missing individual metrics, record counts,
+> when the data was last fetched (UTC), and whether the server's automatic git pull is on and
+> worked (last_pull_utc, pull_status). Call it when the user asks whether the data is
 > current, when "today" or "this week" is ambiguous, or when another tool, such as
 > check_recovery, reports no data for a date. Every other tool already ends with a short
 > data_freshness block, so you do not need to call this before each question. It takes no
@@ -198,6 +199,8 @@ Example:
   "partial_days": ["2026-10-24", "2026-10-25", "2026-10-26"],
   "missing_days": ["2026-10-21"],
   "last_fetch_utc": "2026-10-26T04:10:00Z",
+  "last_pull_utc": null,
+  "pull_status": "disabled",
   "days_with_data": 21,
   "days_missing_metrics": [
     {"date": "2026-10-08", "missing": ["daily-oxygen-saturation"]},
@@ -274,7 +277,7 @@ Example, the day after the 18 Oct long run, with both main signals flagged:
   },
   "notes": [],
   "missing_metrics": [],
-  "data_freshness": {"last_day": "2026-10-26", "complete_through": "2026-10-23", "last_fetch_utc": "2026-10-26T04:10:00Z"},
+  "data_freshness": {"last_day": "2026-10-26", "complete_through": "2026-10-23", "last_fetch_utc": "2026-10-26T04:10:00Z", "last_pull_utc": null, "pull_status": "disabled"},
   "caveats": [
     "Baselines use 15 days of history (2026-10-05 to 2026-10-19), not 28.",
     "The 28 days before the load window have data on 9 days only."
@@ -358,7 +361,7 @@ Example:
   "missing_days": ["2026-10-21"],
   "partial_days": ["2026-10-24", "2026-10-25"],
   "hrv_outlier_days": ["2026-10-20"],
-  "data_freshness": {"last_day": "2026-10-26", "complete_through": "2026-10-23", "last_fetch_utc": "2026-10-26T04:10:00Z"},
+  "data_freshness": {"last_day": "2026-10-26", "complete_through": "2026-10-23", "last_fetch_utc": "2026-10-26T04:10:00Z", "last_pull_utc": null, "pull_status": "disabled"},
   "caveats": [
     "Week 2026-10-19 is incomplete: 6 of 7 days have data (2026-10-21 missing) and 2026-10-24 to 2026-10-25 are partial. Compare its totals (runs, run_km, azm_points) with care.",
     "hrv_avg_ms includes 2026-10-20, flagged as an HRV outlier; hrv_avg_ex_outliers_ms leaves it out."
@@ -475,7 +478,7 @@ Example, "how are my long runs developing":
     {"record": "best_run_10k", "target_km": 10, "workout_id": "run-20261025", "date": "2026-10-25",
      "distance_km": 13.124, "duration_s": 5523, "pace_per_km": "7:01", "pace_s_per_km": 421}
   ],
-  "data_freshness": {"last_day": "2026-10-26", "complete_through": "2026-10-23", "last_fetch_utc": "2026-10-26T04:10:00Z"},
+  "data_freshness": {"last_day": "2026-10-26", "complete_through": "2026-10-23", "last_fetch_utc": "2026-10-26T04:10:00Z", "last_pull_utc": null, "pull_status": "disabled"},
   "caveats": [
     "The data starts on 2026-10-05; earlier days are unknown, not zero.",
     "run-20261025 is on a partial day (2026-10-25); its values can still change."
@@ -573,7 +576,7 @@ Example, by day:
     "asleep_h": {"n": 10, "mean": 7.318, "median": 7.333, "min": 6.45, "min_date": "2026-10-15", "max": 8.267, "max_date": "2026-10-25"}
   },
   "missing_days": ["2026-10-21"],
-  "data_freshness": {"last_day": "2026-10-26", "complete_through": "2026-10-23", "last_fetch_utc": "2026-10-26T04:10:00Z"},
+  "data_freshness": {"last_day": "2026-10-26", "complete_through": "2026-10-23", "last_fetch_utc": "2026-10-26T04:10:00Z", "last_pull_utc": null, "pull_status": "disabled"},
   "caveats": ["2026-10-24 to 2026-10-25 are partial; their values can still change."]
 }
 ```
@@ -597,7 +600,7 @@ Example, by week (the means match `weekly.csv` and are checked against it in a t
     "hrv_ms": {"n": 20, "mean": 42.875, "median": 43.25, "min": 21.2, "min_date": "2026-10-20", "max": 49.8, "max_date": "2026-10-23"}
   },
   "missing_days": ["2026-10-21"],
-  "data_freshness": {"last_day": "2026-10-26", "complete_through": "2026-10-23", "last_fetch_utc": "2026-10-26T04:10:00Z"},
+  "data_freshness": {"last_day": "2026-10-26", "complete_through": "2026-10-23", "last_fetch_utc": "2026-10-26T04:10:00Z", "last_pull_utc": null, "pull_status": "disabled"},
   "caveats": ["2026-10-24 to 2026-10-26 are partial; their values can still change."]
 }
 ```
@@ -1052,6 +1055,8 @@ default level). For uncommitted changes the log gives their count, never the fil
   git command).
 - Credentials are whatever git already has (Git Credential Manager on Windows). If git would
   have to ask, it fails instead, and the caveat says so.
+- Auto-pull pulls whatever work tree contains the derived folder. Pointed at the golden data
+  in this repo (section 10.5), it would pull this repo, so leave it off there.
 
 ### 13.5 Tests
 

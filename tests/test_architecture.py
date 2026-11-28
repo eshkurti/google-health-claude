@@ -122,3 +122,30 @@ def test_mcp_server_imports_only_query() -> None:
 def test_only_cli_imports_mcp_server() -> None:
     others = [m for m in modules() if m != f"{PACKAGE}.cli" and not within(m, "mcp_server")]
     assert violations(others, ["mcp_server"]) == []
+
+
+# -- auto-pull (docs/mcp-spec.md section 13) -----------------------------------------------
+
+PROCESS_MODULES = ("subprocess", "multiprocessing", "pty")
+
+
+def external_imports_of(path: Path) -> set[str]:
+    """Top-level names of the modules outside the package that this file imports."""
+    found: set[str] = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            found.update(alias.name.partition(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and not node.level and node.module:
+            found.add(node.module.partition(".")[0])
+    return found - {PACKAGE}
+
+
+def test_only_autopull_starts_processes() -> None:
+    """query stays pure; in the whole package only the adapter's auto-pull runs git."""
+    starters = sorted(
+        module
+        for module, path in modules().items()
+        if external_imports_of(path) & set(PROCESS_MODULES)
+    )
+    assert starters == [f"{PACKAGE}.mcp_server.autopull"]  # also proves the rule can fire
+    assert "subprocess" in external_imports_of(modules()[f"{PACKAGE}.mcp_server.autopull"])

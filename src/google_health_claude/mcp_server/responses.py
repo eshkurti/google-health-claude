@@ -28,6 +28,7 @@ from ..query.insights import (
     WeekComparison,
 )
 from ..query.models import Note, PersonalBest, RunFacts, RunSplit
+from .autopull import DISABLED, PullReport, PullStatus
 
 # -- presentation --------------------------------------------------------------------------
 
@@ -60,6 +61,15 @@ def _plain(answer: object) -> dict[str, Any]:
     return dataclasses.asdict(cast(Any, answer))
 
 
+def _with_pull(out: dict[str, Any], pull: PullReport) -> dict[str, Any]:
+    """Adds auto-pull's two fields to data_freshness, and its caveat after the tool's own."""
+    freshness = out["data_freshness"]
+    freshness["last_pull_utc"] = pull.last_pull_utc
+    freshness["pull_status"] = pull.status
+    out["caveats"] = [*out["caveats"], *pull.caveats(freshness["last_fetch_utc"])]
+    return out
+
+
 # -- shared --------------------------------------------------------------------------------
 
 
@@ -67,6 +77,8 @@ class DataFreshnessOut(TypedDict):
     last_day: str | None
     complete_through: str | None
     last_fetch_utc: str | None
+    last_pull_utc: str | None
+    pull_status: PullStatus
 
 
 class NoteOut(TypedDict):
@@ -105,14 +117,20 @@ class DataStatusOut(TypedDict):
     partial_days: list[str]
     missing_days: list[str]
     last_fetch_utc: str | None
+    last_pull_utc: str | None
+    pull_status: PullStatus
     days_with_data: int
     days_missing_metrics: list[DayMissingOut]
     counts: CountsOut
     caveats: list[str]
 
 
-def data_status(status: DataStatus) -> DataStatusOut:
-    return cast(DataStatusOut, _plain(status))
+def data_status(status: DataStatus, pull: PullReport = DISABLED) -> DataStatusOut:
+    out = _plain(status)
+    out["last_pull_utc"] = pull.last_pull_utc
+    out["pull_status"] = pull.status
+    out["caveats"] = [*status.caveats, *pull.caveats(status.last_fetch_utc)]
+    return cast(DataStatusOut, out)
 
 
 # -- check_recovery ------------------------------------------------------------------------
@@ -183,8 +201,8 @@ class RecoveryOut(TypedDict):
     caveats: list[str]
 
 
-def recovery(answer: Recovery) -> RecoveryOut:
-    return cast(RecoveryOut, _plain(answer))
+def recovery(answer: Recovery, pull: PullReport = DISABLED) -> RecoveryOut:
+    return cast(RecoveryOut, _with_pull(_plain(answer), pull))
 
 
 # -- compare_weeks -------------------------------------------------------------------------
@@ -234,8 +252,8 @@ class WeekComparisonOut(TypedDict):
     caveats: list[str]
 
 
-def week_comparison(answer: WeekComparison) -> WeekComparisonOut:
-    return cast(WeekComparisonOut, _plain(answer))
+def week_comparison(answer: WeekComparison, pull: PullReport = DISABLED) -> WeekComparisonOut:
+    return cast(WeekComparisonOut, _with_pull(_plain(answer), pull))
 
 
 # -- get_runs ------------------------------------------------------------------------------
@@ -400,8 +418,8 @@ def _best(best: PersonalBest) -> PersonalBestOut:
     )
 
 
-def run_list(answer: RunSelection, with_splits: bool) -> RunListOut:
-    return {
+def run_list(answer: RunSelection, with_splits: bool, pull: PullReport = DISABLED) -> RunListOut:
+    out = {
         "runs": [_run(e.run, e.notes, with_splits) for e in answer.runs],
         "summary": {
             "runs_matched": answer.runs_matched,
@@ -410,9 +428,10 @@ def run_list(answer: RunSelection, with_splits: bool) -> RunListOut:
             "longest_km": answer.longest_km,
         },
         "personal_bests_all_time": [_best(b) for b in answer.personal_bests_all_time],
-        "data_freshness": cast(DataFreshnessOut, _plain(answer.data_freshness)),
+        "data_freshness": _plain(answer.data_freshness),
         "caveats": list(answer.caveats),
     }
+    return cast(RunListOut, _with_pull(out, pull))
 
 
 # -- get_trend -----------------------------------------------------------------------------
@@ -461,14 +480,15 @@ def _trend_rows(answer: Trend) -> list[TrendRow]:
     return rows
 
 
-def trend(answer: Trend) -> TrendOut:
-    return {
+def trend(answer: Trend, pull: PullReport = DISABLED) -> TrendOut:
+    out = {
         "group_by": answer.group_by,
         "start_date": answer.start_date,
         "end_date": answer.end_date,
         "rows": _trend_rows(answer),
         "stats": {m: cast(StatsOut, _plain(s)) for m, s in answer.stats.items()},
         "missing_days": list(answer.missing_days),
-        "data_freshness": cast(DataFreshnessOut, _plain(answer.data_freshness)),
+        "data_freshness": _plain(answer.data_freshness),
         "caveats": list(answer.caveats),
     }
+    return cast(TrendOut, _with_pull(out, pull))

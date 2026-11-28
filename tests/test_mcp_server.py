@@ -15,6 +15,7 @@ import logging
 import re
 import shutil
 from collections.abc import AsyncIterator
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -251,7 +252,7 @@ def test_cli_without_a_derived_folder_exits_2(
 
 def test_cli_flags_win_over_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     started: list[tuple[Path, Path | None]] = []
-    monkeypatch.setattr(server_module, "run_stdio", lambda d, m: started.append((d, m)))
+    monkeypatch.setattr(server_module, "run_stdio", lambda d, m, _p: started.append((d, m)))
     monkeypatch.setattr("google_health_claude.mcp_server.run_stdio", server_module.run_stdio)
     monkeypatch.setenv("GHC_DERIVED_DIR", "from-env")
     monkeypatch.setenv("GHC_META_PATH", "meta-from-env.json")
@@ -264,6 +265,59 @@ def test_cli_flags_win_over_the_environment(monkeypatch: pytest.MonkeyPatch) -> 
         (Path("flag"), Path("m.json")),
         (Path("from-env"), None),
     ]
+
+
+@pytest.mark.parametrize(
+    ("argv", "env", "minutes"),
+    [
+        ([], {}, None),  # off by default
+        ([], {"GHC_AUTO_PULL": "0"}, None),
+        ([], {"GHC_AUTO_PULL": ""}, None),
+        ([], {"GHC_AUTO_PULL": "1"}, 30),
+        ([], {"GHC_AUTO_PULL": "1", "GHC_PULL_INTERVAL_MIN": "10"}, 10),
+        (["--auto-pull"], {}, 30),
+        (["--auto-pull", "--pull-interval", "5"], {"GHC_PULL_INTERVAL_MIN": "10"}, 5),
+        (["--auto-pull"], {"GHC_AUTO_PULL": "yes"}, 30),  # the flag wins
+        (["--pull-interval", "5"], {}, None),  # an interval alone does not switch it on
+    ],
+)
+def test_cli_auto_pull_settings(
+    monkeypatch: pytest.MonkeyPatch, argv: list[str], env: dict[str, str], minutes: int | None
+) -> None:
+    started: list[timedelta | None] = []
+    monkeypatch.setattr(server_module, "run_stdio", lambda _d, _m, p: started.append(p))
+    monkeypatch.setattr("google_health_claude.mcp_server.run_stdio", server_module.run_stdio)
+    for name in ("GHC_AUTO_PULL", "GHC_PULL_INTERVAL_MIN"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    assert main(["mcp", "--derived", "d", *argv]) == 0
+    assert started == [None if minutes is None else timedelta(minutes=minutes)]
+
+
+@pytest.mark.parametrize(
+    ("argv", "env", "named"),
+    [
+        ([], {"GHC_AUTO_PULL": "yes"}, "GHC_AUTO_PULL must be 1 (on) or 0 (off)"),
+        ([], {"GHC_AUTO_PULL": "1", "GHC_PULL_INTERVAL_MIN": "half an hour"}, "at least 1"),
+        (["--auto-pull", "--pull-interval", "0"], {}, "GHC_PULL_INTERVAL_MIN"),
+    ],
+)
+def test_cli_bad_auto_pull_settings_exit_2(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    argv: list[str],
+    env: dict[str, str],
+    named: str,
+) -> None:
+    monkeypatch.setattr(server_module, "run_stdio", lambda *_: pytest.fail("started"))
+    monkeypatch.setattr("google_health_claude.mcp_server.run_stdio", server_module.run_stdio)
+    for name in ("GHC_AUTO_PULL", "GHC_PULL_INTERVAL_MIN"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    assert main(["mcp", "--derived", "d", *argv]) == 2
+    assert named in capsys.readouterr().err
 
 
 def test_run_stdio_starts_even_without_the_folder(

@@ -1,8 +1,9 @@
 """The MCP server: tool schemas, descriptions, error messages; the answers come from query.
 
-build_server(data) builds the server for a data source; only run_stdio picks a
+build_server(data, pull) builds the server for a data source; only run_stdio picks a
 transport, so hosting later is a new entry point, not a rewrite. Every tool is
-read-only and stateless (HealthData reads the files again on every call).
+read-only and stateless (HealthData reads the files again on every call). With
+auto-pull on (autopull.py), each call first refreshes the data repo's clone.
 
 Error messages never contain a cell value, a note's text or a path: paths go to
 the stderr log only, at WARNING, and data values are never logged.
@@ -26,6 +27,7 @@ from pydantic import Field
 from ..query import HealthData, insights, schema_markdown
 from ..query.insights import QueryError
 from . import responses
+from .autopull import AutoPull, PullReport
 from .responses import (
     DataStatusOut,
     RecoveryOut,
@@ -74,8 +76,9 @@ DESCRIPTIONS = {
         "Reports how far the health data reaches and how far it can be trusted: the first and "
         "last day, the last day whose values are final (complete_through), partial days that "
         "can still change, calendar days with no data at all, days missing individual metrics, "
-        "record counts and when the data was last fetched (UTC). Call it when the user asks "
-        'whether the data is current, when "today" or "this week" is ambiguous, or when '
+        "record counts, when the data was last fetched (UTC), and whether the server's "
+        "automatic git pull is on and worked (last_pull_utc, pull_status). Call it when the "
+        'user asks whether the data is current, when "today" or "this week" is ambiguous, or when '
         "another tool, such as check_recovery, reports no data for a date. Every other tool already ends with a short "
         "data_freshness block, so you do not need to call this before each question. It takes "
         "no parameters."
@@ -294,13 +297,17 @@ def check_order(start: date | None, end: date | None) -> None:
         raise ToolError(f"start_date {start} is after end_date {end}; swap them.")
 
 
-def answer(data: HealthData, compute: Callable[[], T]) -> T:
-    """compute(), with every expected failure turned into a message the model can act on."""
+def answer(data: HealthData, pull: AutoPull, compute: Callable[[PullReport], T]) -> T:
+    """compute(), with every expected failure turned into a message the model can act on.
+
+    Auto-pull runs first, so the call reads what the pull brought; it never raises.
+    """
+    report = pull.refresh()
     if not data.derived_dir.is_dir():
         log.warning("the derived data folder %s is not a readable folder", data.derived_dir)
         raise ToolError(FOLDER_UNREADABLE)
     try:
-        return compute()
+        return compute(report)
     except QueryError as err:
         raise ToolError(str(err)) from None
     except FileNotFoundError as err:
@@ -342,25 +349,30 @@ def weekly_review_text(week_of: str | None) -> str:
     )
 
 
-def build_server(data: HealthData) -> MCPServer:
-    """The google-health server over ``data``; the caller picks the transport."""
+def build_server(data: HealthData, pull: AutoPull | None = None) -> MCPServer:
+    """The google-health server over ``data``; the caller picks the transport.
+
+    ``pull`` refreshes the data repo before each tool call; None is auto-pull off.
+    """
     server = MCPServer(NAME, instructions=INSTRUCTIONS, log_level="WARNING")
+    puller = pull if pull is not None else AutoPull(data.derived_dir, None)
 
     @server.tool(annotations=READ_ONLY, description=DESCRIPTIONS["get_data_status"])
     def get_data_status() -> DataStatusOut:
-        return answer(data, lambda: responses.data_status(insights.data_status(data)))
+        return answer(data, puller, lambda r: responses.data_status(insights.data_status(data), r))
 
     @server.tool(annotations=READ_ONLY, description=DESCRIPTIONS["check_recovery"])
     def check_recovery(date: RecoveryDate = None) -> RecoveryOut:
         day = parse_day("date", date)
-        return answer(data, lambda: responses.recovery(insights.recovery(data, day)))
+        return answer(data, puller, lambda r: responses.recovery(insights.recovery(data, day), r))
 
     @server.tool(annotations=READ_ONLY, description=DESCRIPTIONS["compare_weeks"])
     def compare_weeks(week_of: WeekOf = None, weeks: Weeks = 2) -> WeekComparisonOut:
         anchor = parse_day("week_of", week_of)
         return answer(
             data,
-            lambda: responses.week_comparison(insights.compare_weeks(data, anchor, weeks)),
+            puller,
+            lambda r: responses.week_comparison(insights.compare_weeks(data, anchor, weeks), r),
         )
 
     @server.tool(annotations=READ_ONLY, description=DESCRIPTIONS["get_runs"])
@@ -376,7 +388,8 @@ def build_server(data: HealthData) -> MCPServer:
         check_order(start, end)
         return answer(
             data,
-            lambda: responses.run_list(
+            puller,
+            lambda r: responses.run_list(
                 insights.runs(
                     data,
                     start,
@@ -387,6 +400,7 @@ def build_server(data: HealthData) -> MCPServer:
                     include_splits,
                 ),
                 include_splits,
+                r,
             ),
         )
 
@@ -401,7 +415,8 @@ def build_server(data: HealthData) -> MCPServer:
         check_order(start, end)
         return answer(
             data,
-            lambda: responses.trend(insights.trend(data, metrics, start, end, group_by)),
+            puller,
+            lambda r: responses.trend(insights.trend(data, metrics, start, end, group_by), r),
         )
 
     @server.resource("health://schema", mime_type="text/markdown")
@@ -431,8 +446,11 @@ def warn_if_unreadable(derived: Path) -> None:
         )
 
 
-def run_stdio(derived: Path, meta: Path | None) -> None:
-    """The entry point of ``python -m google_health_claude mcp``: serve over stdio."""
-    server = build_server(HealthData(derived, meta))
+def run_stdio(derived: Path, meta: Path | None, pull_every: timedelta | None = None) -> None:
+    """The entry point of ``python -m google_health_claude mcp``: serve over stdio.
+
+    ``pull_every`` is auto-pull's interval; None leaves it off.
+    """
+    server = build_server(HealthData(derived, meta), AutoPull(derived, pull_every))
     warn_if_unreadable(derived)
     server.run("stdio")

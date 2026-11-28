@@ -164,6 +164,23 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help=f"_meta.json of the data folder, for last_fetch_utc (default: ${META_ENV})",
     )
+    p_mcp.add_argument(
+        "--auto-pull",
+        action="store_true",
+        help=(
+            "git pull the data repo before a tool reads it, at most once per interval, never "
+            f"over uncommitted changes (default: on when ${AUTO_PULL_ENV}=1, else off)"
+        ),
+    )
+    p_mcp.add_argument(
+        "--pull-interval",
+        type=int,
+        metavar="MIN",
+        help=(
+            f"minutes between auto-pull attempts (default: ${PULL_INTERVAL_ENV}, "
+            f"else {DEFAULT_PULL_INTERVAL_MIN})"
+        ),
+    )
     return parser
 
 
@@ -177,6 +194,8 @@ QUERY_TABLES = {
 }
 RANGED_QUERIES = ("daily", "sleep", "runs", "weekly")
 DERIVED_ENV, META_ENV = "GHC_DERIVED_DIR", "GHC_META_PATH"
+AUTO_PULL_ENV, PULL_INTERVAL_ENV = "GHC_AUTO_PULL", "GHC_PULL_INTERVAL_MIN"
+DEFAULT_PULL_INTERVAL_MIN = 30  # equals mcp_server.autopull.DEFAULT_INTERVAL_MIN (tested)
 MCP_INSTALL_HINT = 'the MCP server needs the optional dependencies: pip install -e ".[mcp]"'
 
 
@@ -280,8 +299,36 @@ def _mcp(args: argparse.Namespace) -> int:
         print(f"error: set --derived or {DERIVED_ENV} to the folder derive wrote", file=sys.stderr)
         return 2
     meta = args.meta or os.environ.get(META_ENV)
-    run_stdio(Path(derived), Path(meta) if meta else None)
+    try:
+        pull_every = _pull_interval(args)
+    except ValueError as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 2
+    run_stdio(Path(derived), Path(meta) if meta else None, pull_every)
     return 0
+
+
+def _pull_interval(args: argparse.Namespace) -> timedelta | None:
+    """Auto-pull's interval from the flags, else the environment; None when it is off."""
+    if not args.auto_pull:
+        switch = os.environ.get(AUTO_PULL_ENV, "").strip()
+        if switch not in ("", "0", "1"):
+            raise ValueError(f"{AUTO_PULL_ENV} must be 1 (on) or 0 (off)")
+        if switch != "1":
+            return None
+    minutes = args.pull_interval
+    if minutes is None:
+        text = os.environ.get(PULL_INTERVAL_ENV, "").strip()
+        try:
+            minutes = int(text) if text else DEFAULT_PULL_INTERVAL_MIN
+        except ValueError:
+            minutes = 0  # reported below, with the rule
+    if minutes < 1:
+        raise ValueError(
+            f"the pull interval (--pull-interval or {PULL_INTERVAL_ENV}) must be a whole "
+            "number of minutes, at least 1"
+        )
+    return timedelta(minutes=minutes)
 
 
 def _probe(args: argparse.Namespace, client: HealthApi) -> int:

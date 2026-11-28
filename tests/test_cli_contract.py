@@ -75,6 +75,8 @@ PINNED: dict[str, tuple[Option, ...]] = {
     "mcp": (
         (("--derived",), "derived", None, False, "path"),
         (("--meta",), "meta", None, False, "path"),
+        (("--auto-pull",), "auto_pull", False, False, "flag"),
+        (("--pull-interval",), "pull_interval", None, False, "int"),
     ),
 }
 
