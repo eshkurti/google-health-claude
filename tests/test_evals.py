@@ -6,6 +6,7 @@ Nothing here calls Claude; the stream-json below is written by hand in the shape
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 from pathlib import Path
@@ -13,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from evals import claude_cli, dataset, expected, grade, questions, report, run
+from evals import claude_cli, dataset, expected, grade, questions, regrade, report, run
 
 # -- dataset and answer key ----------------------------------------------------------------
 
@@ -370,3 +371,43 @@ def test_the_comparison_has_before_after_columns_and_a_held_out_table() -> None:
     text = report.compare(RESULTS, {**RESULTS, "name": "after"})
     assert "MCP server, before | MCP server, after" in text
     assert "## Held-out questions only" in text
+
+
+def test_the_summary_names_a_regrade() -> None:
+    again = {
+        **RESULTS,
+        "regraded": [
+            {
+                "utc": "2026-11-29T10:00:00+00:00",
+                "questions": ["q1"],
+                "code": {"commit": "def", "dirty": False},
+                "reason": "rubric fix",
+            }
+        ],
+    }
+    assert (
+        "Re-graded q1 on 2026-11-29 with the rubric at def; the answers were not run again: "
+        "rubric fix" in report.summary(again)
+    )
+
+
+def test_a_regrade_keeps_the_answer_and_rechecks_numbers_by_code(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    (q01,) = questions.select(questions.load(), "q01_easy_hr")
+    stated = {n.name: v for n, v in zip(q01.numbers, [144.8, 144.4, 413, 402], strict=True)}
+    old = grade.assemble(q01, "the answer", stated, rubric(q01))
+    record = {
+        "error": None,
+        "answer": "the answer",
+        "setup": "mcp",
+        "grader_cost_usd": 0.1,
+        "grade": old.to_json(),
+        "tool_call_count": 3,
+    }
+    called = claude_cli.CallResult(answer="", structured=rubric(q01), cost_usd=0.05)
+    monkeypatch.setattr(regrade.run, "grader_call", lambda *_args: called)
+    again = regrade.regrade_record(record, q01, argparse.Namespace())
+    assert again["answer"] == "the answer" and again["tool_call_count"] == 3
+    assert again["grade"]["numbers_passed"] == 4 and again["grade"]["correct"]
+    assert again["grader_cost_usd"] == 0.15

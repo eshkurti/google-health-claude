@@ -142,6 +142,12 @@ def summary(results: Results) -> str:
         f"{results['git']['commit']}{' (uncommitted changes)' if results['git']['dirty'] else ''}.",
         "",
     ]
+    for again in results.get("regraded", []):
+        lines += [
+            f"Re-graded {', '.join(again['questions'])} on {again['utc'][:10]} with the rubric "
+            f"at {again['code']['commit']}; the answers were not run again: {again['reason']}",
+            "",
+        ]
     columns = {LABELS.get(s, s): metrics(_records(results, s)) for s in results["setups"]}
     lines += _table(columns)
     held_out = [r for r in results["records"] if r["held_out"]]
