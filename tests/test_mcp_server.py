@@ -477,6 +477,7 @@ async def test_a_range_without_data(client: Client) -> None:
         "runs_returned": 0,
         "total_km": None,
         "longest_km": None,
+        "longest_date": None,
     }
     trend = await ok(
         client, "get_trend", metrics=["hrv_ms"], start_date="2026-11-01", end_date="2026-11-07"
@@ -660,15 +661,19 @@ async def test_the_weekly_review_prompt(client: Client) -> None:
     text = getattr(message.content, "text", "")
     assert message.role == "user"
     assert text.startswith(
-        "Review my training week of 2026-10-19 to 2026-10-25 using the google-health tools.\n"
+        "Review my training week of 2026-10-19 to 2026-10-25 using the google-health tools, "
+        "in under 250 words.\n"
         "1. Call get_data_status and tell me which days of that week are final"
     )
     assert "2. Call compare_weeks with week_of=2026-10-19 and weeks=2." in text
     assert "start_date=2026-10-19 and end_date=2026-10-25" in text
-    assert text.endswith("do not give medical\nadvice. Keep it under 250 words.")
+    assert "- Recovery: at most 2 bullets" in text and "outlier_days" in text
+    assert text.endswith("Stay under 250 words in\ntotal: leave out detail rather than go over.")
     (latest,) = (await client.get_prompt("weekly_review", {})).messages
     latest_text = getattr(latest.content, "text", "")
-    assert latest_text.startswith("Review my latest training week using the google-health tools.")
+    assert latest_text.startswith(
+        "Review my latest training week using the google-health tools, in under 250 words.\n"
+    )
     assert "compare_weeks with weeks=2 and without week_of" in latest_text
     assert "{" not in latest_text
     assert "4. Call check_recovery for the last day of the latest week that has data." in (

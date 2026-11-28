@@ -277,6 +277,31 @@ def test_compare_weeks_shows_changes_and_flags(h: HealthData) -> None:
     )
 
 
+def test_compare_weeks_gives_each_outlier_day_with_its_flagged_signals(h: HealthData) -> None:
+    c = ins.compare_weeks(h, d("2026-10-19"), 2)
+    (day,) = c.outlier_days
+    assert day.date == "2026-10-20" and list(day.signals) == ["resting_hr_bpm", "hrv_ms"]
+    recovery = ins.recovery(h, d("2026-10-20")).signals
+    assert day.signals["resting_hr_bpm"] == recovery.resting_hr_bpm  # same baseline
+    assert day.signals["hrv_ms"] == recovery.hrv_ms
+    assert ins.compare_weeks(h, d("2026-10-12"), 2).outlier_days == ()
+
+
+def test_an_spo2_outlier_day_lists_only_spo2(tmp_path: Path) -> None:
+    folder = copy_golden(tmp_path)
+
+    def flag(row: dict[str, str]) -> list[dict[str, str]]:
+        return [{**row, "spo2_outlier": "true"} if row["date"] == "2026-10-22" else row]
+
+    edit_rows(folder / "quality.csv", flag)
+    c = ins.compare_weeks(HealthData(folder, META), d("2026-10-19"), 2)
+    assert [(o.date, list(o.signals)) for o in c.outlier_days] == [
+        ("2026-10-20", ["resting_hr_bpm", "hrv_ms"]),
+        ("2026-10-22", ["spo2_avg_pct"]),
+    ]
+    assert c.hrv_outlier_days == ("2026-10-20",)
+
+
 def test_compare_weeks_defaults_to_the_latest_week_and_propagates_null(h: HealthData) -> None:
     c = ins.compare_weeks(h)
     assert [w.week_start for w in c.weeks] == ["2026-10-19", "2026-10-26"]
@@ -366,7 +391,9 @@ def test_runs_the_0030_run_and_the_dst_day(h: HealthData) -> None:
 def test_runs_truncation_keeps_the_most_recent(h: HealthData) -> None:
     s = ins.runs(h, limit=2)
     assert [e.run.workout.date for e in s.runs] == ["2026-10-22", "2026-10-25"]
-    assert (s.runs_matched, s.runs_returned, s.total_km) == (9, 2, 17.009)
+    # summary covers every match (docs/mcp-spec.md 5.4), not only the 2 returned runs
+    assert (s.runs_matched, s.runs_returned, s.total_km) == (9, 2, 64.06)
+    assert (s.longest_km, s.longest_date) == (13.124, "2026-10-25")
     assert s.caveats[0] == (
         "limit is 2: 7 older matching runs were left out; narrow start_date and end_date to "
         "get them."
@@ -376,6 +403,20 @@ def test_runs_truncation_keeps_the_most_recent(h: HealthData) -> None:
         "limit is 8: the older matching run was left out; narrow start_date and end_date to get it."
     )
     assert ins.runs(h, include_splits=True).runs_returned == 9  # 9 <= 10: no cut
+    older = ins.runs(h, end=d("2026-10-24"), limit=1)
+    assert [e.run.workout.date for e in older.runs] == ["2026-10-22"]
+    assert (older.longest_km, older.longest_date) == (10.972, "2026-10-18")  # not returned
+
+
+def test_runs_longest_date_takes_the_most_recent_on_a_tie(tmp_path: Path) -> None:
+    folder = copy_golden(tmp_path)
+
+    def same(row: dict[str, str]) -> list[dict[str, str]]:
+        return [{**row, "distance_km": "13.124"} if row["id"] == "run-20261018" else row]
+
+    edit_rows(folder / "workouts.csv", same)
+    s = ins.runs(HealthData(folder, META))
+    assert (s.longest_km, s.longest_date) == (13.124, "2026-10-25")
 
 
 def test_runs_with_splits_return_at_most_10(tmp_path: Path) -> None:

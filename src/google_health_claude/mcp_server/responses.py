@@ -243,11 +243,17 @@ class WeekOut(TypedDict):
     change_vs_previous: WeekChangeOut | None
 
 
+class OutlierDayOut(TypedDict):
+    date: str
+    signals: dict[str, SignalOut]  # only the flagged ones: resting_hr_bpm, hrv_ms, spo2_avg_pct
+
+
 class WeekComparisonOut(TypedDict):
     weeks: list[WeekOut]
     missing_days: list[str]
     partial_days: list[str]
     hrv_outlier_days: list[str]
+    outlier_days: list[OutlierDayOut]
     data_freshness: DataFreshnessOut
     caveats: list[str]
 
@@ -314,6 +320,7 @@ class RunSummaryOut(TypedDict):
     runs_returned: int
     total_km: float | None
     longest_km: float | None
+    longest_date: str | None
 
 
 class PersonalBestOut(TypedDict):
@@ -426,6 +433,7 @@ def run_list(answer: RunSelection, with_splits: bool, pull: PullReport = DISABLE
             "runs_returned": answer.runs_returned,
             "total_km": answer.total_km,
             "longest_km": answer.longest_km,
+            "longest_date": answer.longest_date,
         },
         "personal_bests_all_time": [_best(b) for b in answer.personal_bests_all_time],
         "data_freshness": _plain(answer.data_freshness),

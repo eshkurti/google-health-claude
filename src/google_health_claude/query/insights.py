@@ -410,6 +410,12 @@ def _recovery_day(data: _Data, day: date | None) -> tuple[Day, bool]:
     )
 
 
+def _history(data: _Data, row: Day) -> list[Day]:
+    """The days with data in the 28 days before ``row``: the window of every baseline."""
+    start = _iso(_day(row.date) - timedelta(days=BASELINE_DAYS))
+    return [d for d in data.days if start <= d.date < row.date]
+
+
 def _signals(data: _Data, row: Day, history: Sequence[Day]) -> Signals:
     flags = data.quality.get(row.date)
     made = {}
@@ -512,9 +518,7 @@ def recovery(h: HealthData, day: date | None = None) -> Recovery:
     data = _load(h)
     row, defaulted = _recovery_day(data, day)
     when = _day(row.date)
-    history = [
-        d for d in data.days if _iso(when - timedelta(days=BASELINE_DAYS)) <= d.date < row.date
-    ]
+    history = _history(data, row)
     signals = _signals(data, row, history)
     sleep = _recovery_sleep(h, when)
     load = _load_7d(h, data, when)
@@ -579,11 +583,18 @@ class WeekRow:
 
 
 @dataclass(frozen=True, slots=True)
+class OutlierDay:
+    date: str
+    signals: Mapping[str, Signal]  # only the flagged signals, as check_recovery gives them
+
+
+@dataclass(frozen=True, slots=True)
 class WeekComparison:
     weeks: tuple[WeekRow, ...]  # oldest first
     missing_days: tuple[str, ...]
     partial_days: tuple[str, ...]
     hrv_outlier_days: tuple[str, ...]
+    outlier_days: tuple[OutlierDay, ...]  # oldest first
     data_freshness: DataFreshness
     caveats: tuple[str, ...]
 
@@ -673,6 +684,20 @@ def _hrv_caveat(days: Sequence[str]) -> list[str]:
     ]
 
 
+def _outlier_days(data: _Data, flagged: Sequence[DayQuality]) -> tuple[OutlierDay, ...]:
+    """Each day with an outlier flag: its flagged signals against their 28-day baseline."""
+    rows = {d.date: d for d in data.days}
+    found = []
+    for q in sorted(flagged, key=lambda q: q.date):
+        names = [name for name, flag in SIGNALS.items() if flag and getattr(q, flag)]
+        row = rows.get(q.date)
+        if not names or row is None:
+            continue
+        signals = _signals(data, row, _history(data, row))
+        found.append(OutlierDay(q.date, {name: getattr(signals, name) for name in names}))
+    return tuple(found)
+
+
 def _absent_week_caveats(data: _Data, mondays: Sequence[str], shown: set[str]) -> list[str]:
     """Weeks asked for that have no row: before or after the data, or a gap inside it."""
     first, last = data.first_day or "", data.freshness.last_day or ""
@@ -714,6 +739,7 @@ def compare_weeks(h: HealthData, week_of: date | None = None, weeks: int = 2) ->
         missing_days=tuple(day for s, e in spans for day in _missing_between(data, s, e)),
         partial_days=tuple(q.date for q in in_weeks if q.is_partial),
         hrv_outlier_days=tuple(outliers),
+        outlier_days=_outlier_days(data, in_weeks),
         data_freshness=data.freshness,
         caveats=(*caveats, *_hrv_caveat(outliers), *data.caveats),
     )
@@ -733,8 +759,9 @@ class RunSelection:
     runs: tuple[RunEntry, ...]  # oldest first
     runs_matched: int
     runs_returned: int
-    total_km: float | None  # over the returned runs; None over a range with no data
+    total_km: float | None  # over every match, not only the returned runs; None: no data
     longest_km: float | None
+    longest_date: str | None  # of the longest match; the most recent one on a tie
     personal_bests_all_time: tuple[PersonalBest, ...]
     data_freshness: DataFreshness
     caveats: tuple[str, ...]
@@ -783,7 +810,12 @@ def runs(
     cap = min(limit, MAX_RUNS_WITH_SPLITS) if include_splits else limit
     kept = matched[-cap:] if cap > 0 else []
     days = sum(1 for d in data.days if first <= d.date <= last)
-    distances = _present(r.workout.distance_km for r in kept)
+    distances = _present(r.workout.distance_km for r in matched)
+    longest = max(
+        (r for r in reversed(matched) if r.workout.distance_km is not None),  # newest wins
+        key=lambda r: r.workout.distance_km or 0.0,
+        default=None,
+    )
     notes = h.notes(start, end)
     caveats = _range_caveats(data, first, last, days)
     caveats += _left_out_caveat(len(matched) - len(kept), limit, include_splits and limit > cap)
@@ -798,6 +830,7 @@ def runs(
         runs_returned=len(kept),
         total_km=round(math.fsum(distances), 3) if days else None,
         longest_km=max(distances) if distances else None,
+        longest_date=longest.workout.date if longest else None,
         personal_bests_all_time=tuple(h.personal_bests()),
         data_freshness=data.freshness,
         caveats=(*caveats, *_notes_caveat(h), *data.caveats),

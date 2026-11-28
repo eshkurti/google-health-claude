@@ -79,9 +79,10 @@ DESCRIPTIONS = {
         "record counts, when the data was last fetched (UTC), and whether the server's "
         "automatic git pull is on and worked (last_pull_utc, pull_status). Call it when the "
         'user asks whether the data is current, when "today" or "this week" is ambiguous, or when '
-        "another tool, such as check_recovery, reports no data for a date. Every other tool already ends with a short "
-        "data_freshness block, so you do not need to call this before each question. It takes "
-        "no parameters."
+        "another tool, such as check_recovery, reports no data for a date. Every other tool "
+        "already ends with a short data_freshness block and lists the missing and partial days "
+        "it touches, so do not call this first or before other tools; call it only in the cases "
+        "above. It takes no parameters."
     ),
     "check_recovery": (
         'Answers "am I recovered?" for one day by comparing that morning\'s recovery signals '
@@ -106,7 +107,9 @@ DESCRIPTIONS = {
         "over a longer span. Check is_complete and days_with_data before comparing totals: the "
         "current week is usually incomplete, and a week with fewer days of data looks lighter "
         "than it was. Runs count only runs started on the watch (training runs), not "
-        "auto-detected ones."
+        "auto-detected ones. outlier_days lists the days in these weeks whose resting heart "
+        "rate, HRV or SpO2 was flagged as an outlier, with each flagged value against its 28-day "
+        "baseline; mention them in a weekly review."
     ),
     "get_runs": (
         "Lists runs with the numbers that show how running develops: distance, time, pace, "
@@ -119,8 +122,10 @@ DESCRIPTIONS = {
         "included. best_run_<n>k is the fastest whole run of at least n km, not a time over "
         "exactly n km. It returns training runs started on the watch, oldest first, keeping the "
         "most recent matches up to limit; add auto-detected runs with "
-        "include_auto_detected=true. Each run carries the user's notes for that day. Use "
-        "compare_weeks for weekly volume and check_recovery for how a run left the user."
+        "include_auto_detected=true. summary (runs matched, total km, longest run and its date) "
+        "covers every match, even when limit cuts the list, so limit=1 is enough to find the "
+        "longest run's date. Each run carries the user's notes for that day. Use compare_weeks "
+        "for weekly volume and check_recovery for how a run left the user."
     ),
     "get_trend": (
         "Returns up to 6 daily metrics as a series over a date range, with the count, mean, "
@@ -268,11 +273,17 @@ REVIEW_STEPS = """\
 3. Call get_runs with {runs} to see each run and my notes.
 4. Call check_recovery for the last day of that week that has data.
 
-Then write the review: volume and long run against last week; intensity (hard share, run
-heart rate); recovery (resting heart rate, HRV, sleep) against my baseline; anything flagged
-(outliers, missing or partial days, pain in my notes); and one or two options for next week.
-Give numbers with units and dates, state how current the data is, and do not give medical
-advice. Keep it under 250 words."""
+Then write the review in exactly this shape, as bullets and without tables or headings:
+- Data: one sentence on which days are final, partial or missing and how current the data is.
+- Volume: at most 2 bullets on distance and the long run against last week.
+- Intensity: at most 2 bullets on hard share and run heart rate.
+- Recovery: at most 2 bullets on resting heart rate, HRV and sleep against my baseline,
+  including each day in outlier_days with its values.
+- Flags: at most 2 bullets on missing or partial days and pain in my notes.
+- Next week: one or two options, one line each.
+
+Give numbers with units and dates and do not give medical advice. Stay under 250 words in
+total: leave out detail rather than go over."""
 
 
 # -- inputs and errors ---------------------------------------------------------------------
@@ -332,19 +343,32 @@ def answer(data: HealthData, pull: AutoPull, compute: Callable[[PullReport], T])
 def weekly_review_text(week_of: str | None) -> str:
     """The weekly_review prompt: the week of week_of, or the latest week in the data."""
     if week_of is None:
-        return "Review my latest training week using the google-health tools.\n" + (
-            REVIEW_STEPS.replace("that week", "the latest week").format(
-                compare="weeks=2 and without week_of; its last week is the one to review",
-                runs="start_date and end_date set to that week's Monday and Sunday",
+        intro = "Review my latest training week using the google-health tools, in under 250 words."
+        return (
+            intro
+            + "\n"
+            + (
+                REVIEW_STEPS.replace("that week", "the latest week").format(
+                    compare="weeks=2 and without week_of; its last week is the one to review",
+                    runs="start_date and end_date set to that week's Monday and Sunday",
+                )
             )
         )
     day = real_day("week_of", week_of)
     monday = day - timedelta(days=day.weekday())
     sunday = monday + timedelta(days=6)
-    return f"Review my training week of {monday} to {sunday} using the google-health tools.\n" + (
-        REVIEW_STEPS.format(
-            compare=f"week_of={monday} and weeks=2",
-            runs=f"start_date={monday} and end_date={sunday}",
+    intro = (
+        f"Review my training week of {monday} to {sunday} using the google-health tools, "
+        "in under 250 words."
+    )
+    return (
+        intro
+        + "\n"
+        + (
+            REVIEW_STEPS.format(
+                compare=f"week_of={monday} and weeks=2",
+                runs=f"start_date={monday} and end_date={sunday}",
+            )
         )
     )
 
