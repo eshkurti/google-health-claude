@@ -721,7 +721,8 @@ claude mcp list        # google-health should show as connected
 
 ### 8.4 Claude Desktop
 
-`%APPDATA%\Claude\claude_desktop_config.json`:
+`%APPDATA%\Claude\claude_desktop_config.json` (for the Microsoft Store install, see
+below):
 
 ```json
 {
@@ -744,10 +745,23 @@ Windows notes:
   and its `PATH` may differ from your shell's.
 - Backslashes are doubled in JSON.
 - Quit Claude Desktop from the system tray, not just its window, so it reloads the config.
-- The server's stderr goes to `%APPDATA%\Claude\logs\mcp-server-google-health.log`;
+- The server's stderr goes to `%APPDATA%\Claude\logs\mcp-server-google-health.log`
+  (Microsoft Store install: see below);
   `type "$env:AppData\Claude\logs\mcp*.log"` shows recent logs.
 - A `git pull` in the data repo while the server runs is fine: the next call reads the new
   files.
+
+Microsoft Store install (checked 2026-11-28): the app keeps its data outside `%APPDATA%`, and
+`%APPDATA%\Claude` may not exist at all.
+
+- The config is `%LOCALAPPDATA%\Claude-Data\claude_<id>\claude_desktop_config.json`, where
+  `<id>` is the app package's suffix.
+- The logs, including `mcp-server-google-health.log`, are in `%LOCALAPPDATA%\Claude\Logs\`.
+- Settings > Developer > Edit Config opens the file the app really reads; use it when in doubt.
+- The app keeps its own preferences in the same file and can rewrite it while it runs. Before
+  restarting, check that the entry is still there
+  (`Select-String -Path <config> -Pattern google-health`); if it is gone, quit the app from
+  the system tray, add the entry again, then start the app.
 
 MCPB bundle: not now. MCPB bundles (formerly DXT) now have a `uv` server type and a
 `directory` field in `user_config`, which would fit this server. But the format's own docs

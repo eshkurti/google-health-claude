@@ -199,6 +199,8 @@ claude mcp list        # google-health should show as connected
 
 Use the full path to `python.exe`: Claude Desktop does not activate virtual environments, and its `PATH` may differ from your shell's. Backslashes are doubled in JSON. The server logs to stderr only (Claude Desktop keeps it in `%APPDATA%\Claude\logs\mcp-server-google-health.log`) and never logs a data value. `--derived` and `--meta` work in place of the two environment variables.
 
+**Microsoft Store install of Claude Desktop.** The app keeps its data outside `%APPDATA%`: the config is `%LOCALAPPDATA%\Claude-Data\claude_<id>\claude_desktop_config.json` (`<id>` is the app package's suffix) and the logs are in `%LOCALAPPDATA%\Claude\Logs\`. Settings > Developer > Edit Config opens the file the app really reads. The app keeps its own preferences in that file and can rewrite it while it runs, so check that the `google-health` entry is still there before restarting (`Select-String -Path <config> -Pattern google-health`); if it is gone, quit the app from the tray, add it again, then start the app.
+
 Try it on invented data first: point `GHC_DERIVED_DIR` at `tests\golden\expected` and `GHC_META_PATH` at `tests\golden\raw\_meta.json` in this repo, and ask "Was I recovered on 20 October?".
 
 ## Privacy
