@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.3.0 - 2026-11-28
+
+Every existing command and option works as in 0.2.0, and `derive` writes the same
+tables. The new server only reads `derive`'s output.
+
+### Added
+
+- `mcp [--derived DIR] [--meta PATH]`: a local, read-only MCP server for Claude Code and
+  Claude Desktop over stdio, with five tools (`get_data_status`, `check_recovery`,
+  `compare_weeks`, `get_runs`, `get_trend`), the resources `health://schema` and
+  `health://status`, and a `weekly_review` prompt. `GHC_DERIVED_DIR` and `GHC_META_PATH`
+  stand in for the flags. It needs the new optional extra: `pip install -e ".[mcp]"`.
+  The design, with an example answer of every tool pinned by a test, is in
+  `docs/mcp-spec.md`.
+- `google_health_claude.query.insights`: the answers behind the tools as pure functions
+  over `HealthData` (recovery signals against a 28-day baseline, 7-day load, week-on-week
+  changes, run selection, trends with stats).
+- `HealthData.notes()`, `HealthData.quality()`, `HealthData.has_notes()` and
+  `HealthData.last_fetch_utc()`, and `query.schema_markdown`.
+- Tests: the server in memory and as a real subprocess over stdio, on the golden data.
+  The test network guard now lets `socket.socketpair()` through (asyncio needs it on
+  Windows) while every other connection still fails.
+
 ## 0.2.0 - 2026-11-28
 
 Every existing command and option works as in 0.1.0; `derive` gives the same tables

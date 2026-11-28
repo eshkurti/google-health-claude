@@ -1,6 +1,7 @@
 # MCP server: specification
 
-Status: approved 2026-11-28. Nothing here is implemented yet.
+Status: implemented 2026-11-28 in 0.3.0 (approved the same day). The examples are
+pinned to the code by `tests/test_mcp_server.py`.
 Built against: MCP spec revision 2026-07-28, Python SDK `mcp` 2.3.0 (2 Oct 2026).
 
 ## 1. Purpose

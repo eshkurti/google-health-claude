@@ -12,7 +12,8 @@ flowchart LR
     B --> C[Google Health API]
     C --> D["GitHub Actions<br/>daily fetch (this code)"]
     D --> E[(Private data repo)]
-    E --> F[Claude]
+    E --> M["MCP server<br/>(local, read-only)"]
+    M --> F[Claude]
 ```
 
 | Repository | Visibility | Contains |
@@ -20,7 +21,7 @@ flowchart LR
 | `google-health-claude` (this repo) | public | the code and docs, no personal data |
 | `google-health-claude-data` | private | the fetched data, the scheduled workflow and the secrets |
 
-The private repo's workflow checks out this repo, runs `fetch` on GitHub's servers every morning and commits the new files. No machine of mine has to be on.
+The private repo's workflow checks out this repo, runs `fetch` and `derive` on GitHub's servers every morning and commits the new files. No machine of mine has to be on. On my laptop, a `git pull` is all it takes before Claude can answer from the new data through the [MCP server](#ask-claude-through-mcp).
 
 ## What gets stored
 
@@ -65,7 +66,8 @@ flowchart LR
     L --> B["derive/ workouts, days, points<br/>(no I/O)"]
     B --> O[derive/output.py]
     O --> D[("derived folder<br/>CSV + SQLite")]
-    D --> Q[query/]
+    D --> Q["query/<br/>health, insights"]
+    Q --> M["mcp_server/<br/>(stdio)"]
 ```
 
 | Package | Job |
@@ -74,12 +76,13 @@ flowchart LR
 | `api/` | HTTP client (token refresh, retries, pagination), credentials, the one-time sign-in |
 | `fetch/` | what to fetch, the filter-spelling fallback, TCX downloads; the only writer of the data folder |
 | `derive/` | `load.py` reads the data folder, the table code is pure, `output.py` writes CSV and SQLite |
-| `query/` | typed, date-filtered reads of the derived CSVs |
+| `query/` | typed, date-filtered reads of the derived CSVs, and `insights.py`: the baselines, deltas and weekly changes the MCP tools report |
+| `mcp_server/` | the local MCP server: tool schemas, descriptions, response shapes and error messages; the answers come from `query` |
 | `demo/` | invented raw data in fetch's layout |
 | `devtools/` | `probe`, `probe-tcx` and `probe-more`: live API exploration |
 | `records.py`, `config.py` | pure record helpers and constants shared by every layer |
 
-Dependencies point one way, and `tests/test_architecture.py` checks it from the source: `derive` never imports `api` or `fetch`, `query` imports nothing from the package but `derive/schema.py`, only `cli` imports `devtools` and `demo`, and `records` and `config` import nothing from the package. Every module is checked with strict mypy, and `tests/test_cli_contract.py` pins every existing subcommand and option, because the data repo's daily workflow depends on them.
+Dependencies point one way, and `tests/test_architecture.py` checks it from the source: `derive` never imports `api` or `fetch`, `query` imports nothing from the package but `derive/schema.py`, only `cli` imports `devtools`, `demo` and `mcp_server`, `mcp_server` imports only `query`, and `records` and `config` import nothing from the package. Every module is checked with strict mypy, and `tests/test_cli_contract.py` pins every existing subcommand and option, because the data repo's daily workflow depends on them.
 
 ## Design notes
 
@@ -142,9 +145,65 @@ Run the tests with `pip install -e ".[dev]"` and `pytest`. A golden test pins th
 
 `scripts/compare_real.py --raw PATH --ref TAG [--ref2 TAG_OR_FOLDER]` runs `derive` from two code versions on the same data in temporary git worktrees. It prints only file names, row counts and how many lines differ, never a value, so it is safe on real data.
 
+## Ask Claude through MCP
+
+`python -m google_health_claude mcp` is a local, read-only [Model Context Protocol](https://modelcontextprotocol.io) server over the derived tables, for Claude Code and Claude Desktop. It runs on your machine over stdio, reads only the CSV files `derive` wrote (and `last_fetch_utc` from `_meta.json`), and never touches the network or writes a file. It reads the files again on every call, so after a `git pull` in the data repo the next answer uses the new data without a restart.
+
+Five tools, one per question rather than one per table. The server does the arithmetic (baselines, deltas, weekly changes), so the model does not:
+
+| Tool | Answers |
+|---|---|
+| `get_data_status` | Is the data current? Which days are final, partial or missing? |
+| `check_recovery` | Am I recovered today? Resting HR, HRV, SpO2, breathing rate, skin temperature and last night's sleep against my own 28-day baseline, plus 7-day load, the last run and my notes. Evidence, no score. |
+| `compare_weeks` | This week against last week, or a whole training block. |
+| `get_runs` | How my long runs develop, how Sunday's run went (with per-km splits), personal bests. |
+| `get_trend` | How resting HR, HRV, sleep or any of 21 daily metrics moved over a range, by day or by week. |
+
+Paces come as `"6:46"` plus whole seconds, missing values as `null` (never 0), and every answer states how current the data is. A `weekly_review` prompt and two resources (`health://schema`, `health://status`) are included. The full design, with an example answer of every tool pinned by a test, is in [docs/mcp-spec.md](docs/mcp-spec.md).
+
+Install the optional dependencies (Windows, PowerShell):
+
+```powershell
+cd C:\path\to\google-health-claude
+python -m pip install -e ".[mcp]"
+python -c "import sys; print(sys.executable)"   # the full python.exe path for the configs below
+```
+
+**Claude Code.** Use user scope: the config holds machine-specific paths, so it belongs in neither repo's `.mcp.json`. `--transport stdio` sits between the last `--env` and the name, because `--env` would otherwise read the name as another `KEY=value` pair.
+
+```powershell
+claude mcp add --scope user `
+  --env GHC_DERIVED_DIR=C:\path\to\google-health-claude-data\derived `
+  --env GHC_META_PATH=C:\path\to\google-health-claude-data\data\_meta.json `
+  --transport stdio google-health `
+  -- C:\path\to\python.exe -m google_health_claude mcp
+claude mcp list        # google-health should show as connected
+```
+
+**Claude Desktop.** Add the server to `%APPDATA%\Claude\claude_desktop_config.json`, then quit Claude Desktop from the system tray (not just its window) so it reloads the config:
+
+```json
+{
+  "mcpServers": {
+    "google-health": {
+      "command": "C:\\path\\to\\python.exe",
+      "args": ["-m", "google_health_claude", "mcp"],
+      "env": {
+        "GHC_DERIVED_DIR": "C:\\path\\to\\google-health-claude-data\\derived",
+        "GHC_META_PATH": "C:\\path\\to\\google-health-claude-data\\data\\_meta.json"
+      }
+    }
+  }
+}
+```
+
+Use the full path to `python.exe`: Claude Desktop does not activate virtual environments, and its `PATH` may differ from your shell's. Backslashes are doubled in JSON. The server logs to stderr only (Claude Desktop keeps it in `%APPDATA%\Claude\logs\mcp-server-google-health.log`) and never logs a data value. `--derived` and `--meta` work in place of the two environment variables.
+
+Try it on invented data first: point `GHC_DERIVED_DIR` at `tests\golden\expected` and `GHC_META_PATH` at `tests\golden\raw\_meta.json` in this repo, and ask "Was I recovered on 20 October?".
+
 ## Privacy
 
-Personal use only. See the [privacy policy](https://eshkurti.github.io/google-health-claude/privacy).
+Personal use only. The MCP server runs locally and sends nothing anywhere itself; what Claude reads through it becomes part of that chat, like anything else you share with Claude. See the [privacy policy](https://eshkurti.github.io/google-health-claude/privacy).
 
 ## License
 
