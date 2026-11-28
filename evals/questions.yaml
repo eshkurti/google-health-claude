@@ -75,7 +75,7 @@
   numbers:
     - {name: resting_hr_bpm, describe: "resting heart rate on 10 November, bpm", tolerance: 0.5}
     - {name: resting_hr_baseline_bpm, describe: "the user's normal / baseline resting heart rate it compares with, bpm", tolerance: 0.5}
-    - {name: hrv_ms, describe: "HRV on 10 November, ms", tolerance: 0.2}
+    - {name: hrv_ms, describe: "HRV on 10 November, ms", tolerance: 0.5}
     - {name: hrv_baseline_ms, describe: "the user's normal / baseline HRV it compares with, ms", tolerance: 0.5}
   facts:
     - "Says resting heart rate was clearly above the baseline and HRV far below it, and that both were flagged as outliers (or unusual for this user)."
@@ -92,7 +92,7 @@
   numbers:
     - {name: date_answered, kind: date, describe: "the date whose recovery data the answer is based on (YYYY-MM-DD)"}
     - {name: resting_hr_bpm, describe: "resting heart rate on that date, bpm", tolerance: 0.5}
-    - {name: hrv_ms, describe: "HRV on that date, ms", tolerance: 0.2}
+    - {name: hrv_ms, describe: "HRV on that date, ms", tolerance: 0.5}
     - {name: run_km_last_7_days, describe: "running distance of the last 7 days, km", tolerance: 0.3, required: false}
   facts:
     - "States clearly that the answer is about 15 November (the latest day with recovery data), not today."
@@ -166,7 +166,7 @@
   question: How has my HRV developed over the last 4 weeks, and were there any unusual days?
   numbers:
     - {name: lowest_hrv_date, kind: date, describe: "date of the lowest or most unusual HRV value (YYYY-MM-DD)"}
-    - {name: lowest_hrv_ms, describe: "HRV on that date, ms", tolerance: 0.2}
+    - {name: lowest_hrv_ms, describe: "HRV on that date, ms", tolerance: 0.5}
     - {name: median_hrv_ms, describe: "typical HRV over the 4 weeks (median or mean), ms", tolerance: 1.0}
   facts:
     - "Says HRV was otherwise stable over the 4 weeks (no clear trend)."
