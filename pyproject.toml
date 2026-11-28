@@ -17,10 +17,13 @@ dependencies = [
 
 [project.optional-dependencies]
 auth = ["google-auth-oauthlib>=1.2"]
+# The local MCP server (python -m google_health_claude mcp); see docs/mcp-spec.md.
+mcp = ["mcp>=2.3,<3"]
 dev = [
     "pytest>=8",
     "pytest-cov>=7.1",
     "google-auth-oauthlib>=1.2",
+    "mcp>=2.3,<3",  # the MCP server's tests; brings anyio and its pytest plugin
     # ruff and mypy are pinned to a minor series: new releases add rules and checks,
     # and CI should only fail because of a code change. Dependabot bumps them.
     "ruff>=0.17.6,<0.18",

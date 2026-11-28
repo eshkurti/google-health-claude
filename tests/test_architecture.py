@@ -101,3 +101,22 @@ def test_query_imports_only_derive_schema() -> None:
         and not imported.startswith(schema + ".")  # names imported from it
     )
     assert outside == []
+
+
+# -- the MCP server (docs/mcp-spec.md section 3) -------------------------------------------
+
+
+def test_mcp_server_imports_only_query() -> None:
+    server = [m for m in modules() if within(m, "mcp_server")]
+    outside = sorted(
+        f"{module} imports {imported}"
+        for module in server
+        for imported in imports_of(modules()[module])
+        if not within(imported, "query") and not within(imported, "mcp_server")
+    )
+    assert outside == []
+
+
+def test_only_cli_imports_mcp_server() -> None:
+    others = [m for m in modules() if m != f"{PACKAGE}.cli" and not within(m, "mcp_server")]
+    assert violations(others, ["mcp_server"]) == []
