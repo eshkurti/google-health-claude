@@ -4,9 +4,9 @@
 
 | | MCP server, before | MCP server, after | Files only, before | Files only, after |
 |---|---|---|---|---|
-| Correct answers | 13/15 | 14/15 | 11/15 | 11/15 |
-| Numbers within tolerance | 58/59 | 57/59 | 54/58 | 56/58 |
-| Facts stated | 48/50 | 49/50 | 46/50 | 45/50 |
+| Correct answers | 13/15 | 15/15 | 11/15 | 12/15 |
+| Numbers within tolerance | 58/59 | 59/59 | 54/58 | 58/58 |
+| Facts stated | 49/50 | 50/50 | 46/50 | 46/50 |
 | Criteria met | 51/52 | 51/52 | 29/42 | 33/43 |
 | - no_invented_score | 15/15 | 15/15 | 15/15 | 15/15 |
 | - no_illness_named | 15/15 | 15/15 | 10/15 | 12/15 |

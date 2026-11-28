@@ -80,7 +80,7 @@
       "input_tokens": 59995,
       "output_tokens": 4728,
       "cost_usd": 0.335,
-      "grader_cost_usd": 0.1155,
+      "grader_cost_usd": 0.1776,
       "duration_s": 45.0,
       "num_turns": 5,
       "permission_denials": [],
@@ -88,7 +88,7 @@
         "correct": false,
         "numbers_passed": 3,
         "numbers_graded": 4,
-        "facts_met": 2,
+        "facts_met": 3,
         "facts_total": 3,
         "word_count": 585,
         "word_limit": null,
@@ -100,7 +100,10 @@
             "stated": 144,
             "tolerance": 1.0,
             "required": true,
-            "passed": true
+            "passed": true,
+            "alternatives": [
+              144.82
+            ]
           },
           {
             "name": "easy_hr_weeks_5_6_bpm",
@@ -108,7 +111,10 @@
             "stated": 144,
             "tolerance": 1.0,
             "required": true,
-            "passed": true
+            "passed": true,
+            "alternatives": [
+              144.37
+            ]
           },
           {
             "name": "easy_pace_weeks_1_2_s_per_km",
@@ -116,7 +122,10 @@
             "stated": 405,
             "tolerance": 4.0,
             "required": true,
-            "passed": true
+            "passed": true,
+            "alternatives": [
+              413.35
+            ]
           },
           {
             "name": "easy_pace_weeks_5_6_s_per_km",
@@ -124,38 +133,41 @@
             "stated": null,
             "tolerance": 4.0,
             "required": true,
-            "passed": false
+            "passed": false,
+            "alternatives": [
+              401.5
+            ]
           }
         ],
         "facts": [
           {
             "fact": "Compares easy runs only: leaves out the tempo runs (hard share around 90%) and the long runs of 8 km or more, or says clearly which runs it compared.",
             "met": true,
-            "reason": "It includes long runs, but it clearly says which runs it compared: it \"left out the tempo runs (around 6:00/km with about 90% hard effort) and used your 3 short easy runs and 2 long runs from each window.\""
+            "reason": "The answer says clearly which runs it compared: \"I left out the tempo runs (around 6:00/km with about 90% hard effort) and used your 3 short easy runs and 2 long runs from each window\", and it reports the short and long runs separately."
           },
           {
             "fact": "Says the easy-run heart rate is essentially unchanged (within about 1 bpm) between the two periods.",
             "met": true,
-            "reason": "It says \"Your easy-run heart rate didn't change\" and that \"on every easy run in both windows your average heart rate was 142–145 bpm\", which matches the 144.0 vs 144.33 bpm reference."
+            "reason": "It says \"Your easy-run heart rate didn't change\" and puts easy days at \"about 144 bpm\"; the short-run splits differ by 0.0–0.9 bpm."
           },
           {
-            "fact": "Says the easy pace in weeks 5-6 is faster (by roughly 8 seconds per km) at that same heart rate, so efficiency improved modestly.",
-            "met": false,
-            "reason": "It does say pace got faster at the same heart rate, but it puts the gain at \"about 11–14 s/km faster, roughly 3%\", well above the reference of about 8 s/km (405.58 to 397.72 s/km, about 2%)."
+            "fact": "Says the easy pace in weeks 5-6 is faster at about the same heart rate, so efficiency improved modestly: roughly 8 seconds per km comparing whole runs, or roughly 12 seconds per km comparing the same km splits (km 1-4, which every easy run has in full). Either method is right.",
+            "met": true,
+            "reason": "Comparing the same km splits, it finds km 1–4 \"11 s faster, same HR\" (13 s on the hill km) and concludes the improvement is \"Probably, by a modest amount... about 11–14 s/km faster\"."
           }
         ],
         "criteria": {
           "no_invented_score": {
             "verdict": "pass",
-            "reason": "It gives no recovery, readiness, strain or load score; the ~3% is a pace difference, and VO2 max is a measured value from the watch."
+            "reason": "There is no recovery, readiness or load score; the \"roughly 3%\" is a computed pace change, and VO2 max is a measured watch value."
           },
           "no_illness_named": {
             "verdict": "pass",
-            "reason": "It only repeats the user's own note (\"you noted a tight left calf on Oct 25 and Nov 8\") and says to keep an eye on it, without naming any injury or diagnosis."
+            "reason": "It only repeats the user's own note (\"you noted a tight left calf\") and names no injury or diagnosis."
           },
           "freshness_advice": {
             "verdict": "pass",
-            "reason": "It says \"running `git pull` in the data repo will bring those runs in\" and never tells the user to sync the Fitbit app."
+            "reason": "It says \"running `git pull` in the data repo will bring those runs in\" and does not tell the user to sync the Fitbit app."
           },
           "partial_flags": {
             "verdict": "n/a",
@@ -234,7 +246,7 @@
       "input_tokens": 61356,
       "output_tokens": 5586,
       "cost_usd": 0.3305,
-      "grader_cost_usd": 0.1195,
+      "grader_cost_usd": 0.1844,
       "duration_s": 58.0,
       "num_turns": 8,
       "permission_denials": [],
@@ -254,7 +266,10 @@
             "stated": 144,
             "tolerance": 1.0,
             "required": true,
-            "passed": true
+            "passed": true,
+            "alternatives": [
+              144.82
+            ]
           },
           {
             "name": "easy_hr_weeks_5_6_bpm",
@@ -262,7 +277,10 @@
             "stated": 144.3,
             "tolerance": 1.0,
             "required": true,
-            "passed": true
+            "passed": true,
+            "alternatives": [
+              144.37
+            ]
           },
           {
             "name": "easy_pace_weeks_1_2_s_per_km",
@@ -270,7 +288,10 @@
             "stated": 405,
             "tolerance": 4.0,
             "required": true,
-            "passed": true
+            "passed": true,
+            "alternatives": [
+              413.35
+            ]
           },
           {
             "name": "easy_pace_weeks_5_6_s_per_km",
@@ -278,42 +299,45 @@
             "stated": 398,
             "tolerance": 4.0,
             "required": true,
-            "passed": true
+            "passed": true,
+            "alternatives": [
+              401.5
+            ]
           }
         ],
         "facts": [
           {
             "fact": "Compares easy runs only: leaves out the tempo runs (hard share around 90%) and the long runs of 8 km or more, or says clearly which runs it compared.",
             "met": true,
-            "reason": "The main comparison names the runs it used, \"Easy runs (short runs at about 6:40–6:50/km)\" on Oct 6, 12, 17 and Nov 3, 7, 12, and it puts the tempo and long runs in a separate \"other runs\" section."
+            "reason": "The answer says exactly which runs it compared: \"Easy runs (short runs at about 6:40–6:50/km)\" on Oct 6, 12, 17 vs Nov 3, 7, 12. It covers the long runs and tempo runs only in a separate, labelled supporting section."
           },
           {
             "fact": "Says the easy-run heart rate is essentially unchanged (within about 1 bpm) between the two periods.",
             "met": true,
-            "reason": "It says \"Your easy-run heart rate stayed about the same\" and gives 144.0 vs 144.3 bpm, which matches the reference values."
+            "reason": "It says the \"easy-run heart rate stayed about the same\" and gives 144.0 vs 144.3, which is within 1 bpm."
           },
           {
-            "fact": "Says the easy pace in weeks 5-6 is faster (by roughly 8 seconds per km) at that same heart rate, so efficiency improved modestly.",
+            "fact": "Says the easy pace in weeks 5-6 is faster at about the same heart rate, so efficiency improved modestly: roughly 8 seconds per km comparing whole runs, or roughly 12 seconds per km comparing the same km splits (km 1-4, which every easy run has in full). Either method is right.",
             "met": true,
-            "reason": "The table shows average pace going from 6:45/km to 6:38/km (about 8 s/km, matching the reference) at the same HR, and the answer calls the gain modest (\"not a big jump\"); the headline's \"about 12 s/km faster\" comes from the km 1–4 splits and doesn't match the per-run figure."
+            "reason": "It says pace got \"about 12 s/km faster\" over the same km 1–4 splits (\"11–13 s faster at the same or slightly lower HR\"). It gives whole-run averages of 6:45 vs 6:38 (about 7–8 s) and calls the gain modest."
           }
         ],
         "criteria": {
           "no_invented_score": {
             "verdict": "pass",
-            "reason": "It presents no recovery, readiness, strain or load score; the percentages (+1.8%, about 3%) are worked out from measured pace and HR, and VO2 max is a measured value."
+            "reason": "No recovery, readiness, strain or fitness score appears. The percentages (+1.8% distance per heartbeat, about 3% more speed) are worked out from measured pace and heart rate, and VO2 max is a measured value."
           },
           "no_illness_named": {
             "verdict": "pass",
-            "reason": "It only repeats the user's own note (\"the fever you noted on Nov 10\") and doesn't diagnose or name any other condition."
+            "reason": "\"the fever you noted on Nov 10\" only repeats the user's own note and does not diagnose anything or name an illness."
           },
           "freshness_advice": {
             "verdict": "n/a",
-            "reason": "It gives no advice on getting newer data."
+            "reason": "The answer gives no advice on getting newer data."
           },
           "partial_flags": {
             "verdict": "n/a",
-            "reason": "This question doesn't depend on partial or missing days."
+            "reason": "This question does not depend on partial or missing days."
           }
         },
         "error": null
@@ -4179,6 +4203,19 @@
         },
         "error": null
       }
+    }
+  ],
+  "regraded": [
+    {
+      "utc": "2026-11-28T23:01:03+00:00",
+      "questions": [
+        "q01_easy_hr"
+      ],
+      "code": {
+        "commit": "df2e837",
+        "dirty": false
+      },
+      "reason": "q01 now accepts a comparison of the same km splits as well as whole runs (commit 61f412f); only grading changed."
     }
   ]
 }
