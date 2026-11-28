@@ -233,7 +233,24 @@ class DayQuality:
     tcx_empty: bool | None
 
 
-# Each model with the table it mirrors, in schema order.
+@dataclass(frozen=True, slots=True)
+class Note:
+    """A hand-written note (notes.csv); every column is free text, several per day allowed.
+
+    notes.csv has no primary key, so even ``date`` can be empty in the file;
+    HealthData.notes() skips such notes.
+    """
+
+    date: str | None
+    rpe_1_10: str | None
+    feeling: str | None
+    pain: str | None
+    shoes: str | None
+    other: str | None
+
+
+# Each model with the table it mirrors, in schema order. Note is not listed: notes.csv
+# is hand-written, not one of derive's TABLES.
 MODELS: tuple[tuple[Table, type], ...] = (
     (WORKOUTS, Workout),
     (RUN_SPLITS, RunSplit),

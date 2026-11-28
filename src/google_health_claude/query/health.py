@@ -16,6 +16,7 @@ from typing import TypeVar
 
 from ..derive.schema import (
     DAILY,
+    NOTES,
     PERSONAL_BESTS,
     QUALITY,
     RUN_FACTS,
@@ -29,6 +30,7 @@ from ..derive.schema import (
 from .models import (
     Day,
     DayQuality,
+    Note,
     PersonalBest,
     RunFacts,
     RunSplit,
@@ -82,6 +84,17 @@ def _within(day: str | None, start: date | None, end: date | None) -> bool:
     if day is None:
         return False
     return (start is None or day >= start.isoformat()) and (end is None or day <= end.isoformat())
+
+
+def _is_date(text: str | None) -> bool:
+    """A hand-written date that is a real YYYY-MM-DD day (only those compare like dates)."""
+    if text is None or len(text) != 10:
+        return False
+    try:
+        date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
 
 
 def _by(rows: Iterable[T], key: Callable[[T], str]) -> dict[str, list[T]]:
@@ -152,6 +165,24 @@ class HealthData:
 
     def personal_bests(self) -> list[PersonalBest]:
         return self._read(PERSONAL_BESTS, PersonalBest)
+
+    def quality(self, start: date | None = None, end: date | None = None) -> list[DayQuality]:
+        """Per-day data checks: missing metrics, partial days and outlier flags."""
+        _check(start, end)
+        return [q for q in self._read(QUALITY, DayQuality) if _within(q.date, start, end)]
+
+    def has_notes(self) -> bool:
+        """Whether notes.csv exists; derive creates it once, but it may have been removed."""
+        return (self.derived_dir / f"{NOTES.name}.csv").is_file()
+
+    def notes(self, start: date | None = None, end: date | None = None) -> list[Note]:
+        """Notes dated in the range; [] without notes.csv. Notes without a valid date are skipped."""
+        _check(start, end)
+        if not self.has_notes():
+            return []
+        return [
+            n for n in self._read(NOTES, Note) if _is_date(n.date) and _within(n.date, start, end)
+        ]
 
     def freshness(self) -> Freshness:
         days = self._read(QUALITY, DayQuality)

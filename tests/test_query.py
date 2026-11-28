@@ -301,3 +301,85 @@ def test_query_options_per_table() -> None:
     for argv in (["query", "pbs", "--derived", "d", "--start", "2026-10-05"], ["query", "daily"]):
         with pytest.raises(SystemExit):
             parser.parse_args(argv)
+
+
+# -- notes, quality and the schema re-export ----------------------------------------------
+
+
+def test_the_note_model_mirrors_the_notes_table() -> None:
+    from google_health_claude.derive.schema import NOTES
+    from google_health_claude.query.models import Note
+
+    assert [f.name for f in dataclasses.fields(Note)] == NOTES.names
+    assert set(typing.get_type_hints(Note).values()) == {str | None}
+    assert all(column.kind == "TEXT" for column in NOTES.columns)
+
+
+def golden_copy_with_notes(tmp_path: Path, lines: list[str]) -> Path:
+    """The golden folder with an invented notes.csv; the golden files stay untouched."""
+    folder = shutil.copytree(EXPECTED, tmp_path / "derived")
+    header = "date,rpe_1_10,feeling,pain,shoes,other\n"
+    write(folder / "notes.csv", header + "".join(f"{line}\n" for line in lines))
+    return folder
+
+
+def test_notes_are_filtered_by_date_and_dateless_notes_skipped(tmp_path: Path) -> None:
+    folder = golden_copy_with_notes(
+        tmp_path,
+        [
+            "2026-10-18,7,heavy legs,,Shoe A,",
+            ",4,no date,,,",
+            "18.10.2026,4,not ISO,,,",
+            "20261018,4,basic ISO form (fromisoformat takes it on 3.11+),,,",
+            "2026-02-30,4,not a real day,,,",
+            "2026-10-19,3,fine,left calf,,",
+            "2026-10-19,,,,,second note that day",
+        ],
+    )
+    health = HealthData(folder)
+    assert health.has_notes()
+    assert [(n.date, n.rpe_1_10, n.feeling) for n in health.notes()] == [
+        ("2026-10-18", "7", "heavy legs"),
+        ("2026-10-19", "3", "fine"),
+        ("2026-10-19", None, None),
+    ]
+    (note,) = health.notes(d("2026-10-18"), d("2026-10-18"))
+    assert (note.pain, note.shoes, note.other) == (None, "Shoe A", None)
+    assert [n.other for n in health.notes(start=d("2026-10-19"))] == [None, "second note that day"]
+    with pytest.raises(ValueError, match="start 2026-10-19 is after end 2026-10-18"):
+        health.notes(d("2026-10-19"), d("2026-10-18"))
+
+
+def test_golden_notes_are_empty_and_a_missing_file_is_not_an_error(
+    tmp_path: Path, health: HealthData
+) -> None:
+    assert health.has_notes() and health.notes() == []
+    folder = shutil.copytree(EXPECTED, tmp_path / "derived")
+    (folder / "notes.csv").unlink()
+    assert not HealthData(folder).has_notes() and HealthData(folder).notes() == []
+
+
+def test_quality_rows_by_date(health: HealthData) -> None:
+    rows = health.quality(d("2026-10-19"), d("2026-10-22"))
+    assert [(q.date, q.hrv_outlier, q.resting_hr_outlier, q.spo2_outlier) for q in rows] == [
+        ("2026-10-19", False, False, None),
+        ("2026-10-20", True, True, False),
+        ("2026-10-22", False, False, False),  # 2026-10-21 has no data
+    ]
+    assert len(health.quality()) == 21
+    (last,) = health.quality(start=d("2026-10-26"))
+    assert last.is_partial is True and last.missing_metrics is not None
+    assert last.missing_metrics.split(";")[:2] == [
+        "daily-resting-heart-rate",
+        "daily-heart-rate-variability",
+    ]
+    with pytest.raises(ValueError, match="is after end"):
+        health.quality(d("2026-10-06"), d("2026-10-05"))
+
+
+def test_schema_markdown_is_re_exported_from_query() -> None:
+    from google_health_claude import query
+    from google_health_claude.derive import schema
+
+    assert query.schema_markdown is schema.schema_markdown
+    assert "## notes (CSV and SQLite)" in query.schema_markdown()
