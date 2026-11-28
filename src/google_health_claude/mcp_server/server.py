@@ -44,6 +44,10 @@ INSTRUCTIONS = (
     "never zero. The last 3 days before the last fetch are partial and can still change; say so "
     "when an answer depends on them, and state the date your answer is about. Active Zone "
     "Minutes count double in the vigorous and peak zones; they are points, not clock minutes. "
+    "New data arrives through a daily job; if it looks stale, tell the user to run git pull in "
+    "the data repo, not to sync the Fitbit app. Do not name possible illnesses or diagnoses. "
+    "Say which signals differ from the user's baseline and from what training load explains, "
+    "suggest the user note how they feel, and suggest seeing a doctor if they feel unwell. "
     "The schema of every field is in the resource health://schema."
 )
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
@@ -109,7 +113,8 @@ DESCRIPTIONS = {
         '4 weeks before. Use it for questions about runs themselves: "how are my long runs '
         'developing" (set min_distance_km), "how did Sunday\'s run go" (set start_date and '
         "end_date to that day, include_splits=true), or personal bests, which are always "
-        "included. It returns training runs started on the watch, oldest first, keeping the "
+        "included. best_run_<n>k is the fastest whole run of at least n km, not a time over "
+        "exactly n km. It returns training runs started on the watch, oldest first, keeping the "
         "most recent matches up to limit; add auto-detected runs with "
         "include_auto_detected=true. Each run carries the user's notes for that day. Use "
         "compare_weeks for weekly volume and check_recovery for how a run left the user."

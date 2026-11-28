@@ -133,7 +133,49 @@ async def test_parameters_have_the_schema_of_the_spec(client: Client) -> None:
 
 async def test_instructions_are_sent_at_initialize(client: Client) -> None:
     assert client.instructions == server_module.INSTRUCTIONS
-    assert "health://schema" in (client.instructions or "")
+    instructions = client.instructions or ""
+    assert "health://schema" in instructions
+    # Found in the headless checks of section 10.5: stale data and naming illnesses.
+    assert (
+        "New data arrives through a daily job; if it looks stale, tell the user to run git pull "
+        "in the data repo, not to sync the Fitbit app."
+    ) in instructions
+    assert (
+        "Do not name possible illnesses or diagnoses. Say which signals differ from the user's "
+        "baseline and from what training load explains, suggest the user note how they feel, "
+        "and suggest seeing a doctor if they feel unwell."
+    ) in instructions
+
+
+async def test_get_runs_explains_what_a_best_run_is(client: Client) -> None:
+    (tool,) = [t for t in (await client.list_tools()).tools if t.name == "get_runs"]
+    assert (
+        "best_run_<n>k is the fastest whole run of at least n km, not a time over exactly n km."
+    ) in (tool.description or "")
+
+
+def quote_after(text: str, marker: str) -> str:
+    """The '>' blockquote after the first line containing ``marker``, joined into one line."""
+    lines = text.splitlines()
+    start = next(i for i, line in enumerate(lines) if marker in line)
+    quoted: list[str] = []
+    for line in lines[start + 1 :]:
+        stripped = line.strip()
+        if stripped.startswith(">"):
+            quoted.append(stripped[1:].strip())
+        elif quoted:
+            break
+    return " ".join(quoted)
+
+
+def test_the_spec_quotes_the_instructions_and_descriptions_word_for_word() -> None:
+    spec = SPEC.read_text(encoding="utf-8")
+    assert quote_after(spec, "Server `instructions`") == server_module.INSTRUCTIONS
+    sections = spec.split("\n### 5.")[1:]  # one per tool, 5.1 to 5.5
+    assert len(sections) == len(server_module.DESCRIPTIONS) == 5
+    for section in sections:
+        tool = section.split("`")[1]
+        assert quote_after(section, "Description:") == server_module.DESCRIPTIONS[tool], tool
 
 
 # -- the examples of docs/mcp-spec.md -------------------------------------------------------
