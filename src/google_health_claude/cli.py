@@ -1,4 +1,4 @@
-"""Command line: auth | probe | probe-tcx | probe-more | fetch | backfill | derive | demo | query."""
+"""Command line: auth | probe | probe-tcx | probe-more | fetch | backfill | derive | demo | query | mcp."""
 
 from __future__ import annotations
 
@@ -149,6 +149,21 @@ def build_parser() -> argparse.ArgumentParser:
             q.add_argument(
                 "--meta", type=Path, help="_meta.json of the data folder, for last_fetch_utc"
             )
+
+    p_mcp = sub.add_parser(
+        "mcp",
+        help="serve the derived tables to Claude over stdio (MCP, read-only); needs the mcp extra",
+    )
+    p_mcp.add_argument(
+        "--derived",
+        type=Path,
+        help=f"the folder derive wrote (default: ${DERIVED_ENV})",
+    )
+    p_mcp.add_argument(
+        "--meta",
+        type=Path,
+        help=f"_meta.json of the data folder, for last_fetch_utc (default: ${META_ENV})",
+    )
     return parser
 
 
@@ -161,6 +176,8 @@ QUERY_TABLES = {
     "freshness": "first and last day, partial days and (with --meta) the last fetch time",
 }
 RANGED_QUERIES = ("daily", "sleep", "runs", "weekly")
+DERIVED_ENV, META_ENV = "GHC_DERIVED_DIR", "GHC_META_PATH"
+MCP_INSTALL_HINT = 'the MCP server needs the optional dependencies: pip install -e ".[mcp]"'
 
 
 def _warn(message: str) -> None:
@@ -249,6 +266,24 @@ def _query(args: argparse.Namespace) -> int:
     return 0
 
 
+def _mcp(args: argparse.Namespace) -> int:
+    """Serve over stdio until the client closes; settings from flags, else the environment."""
+    try:
+        from .mcp_server import run_stdio
+    except ModuleNotFoundError as err:
+        if (err.name or "").partition(".")[0] not in ("mcp", "pydantic"):
+            raise
+        print(MCP_INSTALL_HINT, file=sys.stderr)
+        return 2
+    derived = args.derived or os.environ.get(DERIVED_ENV)
+    if not derived:
+        print(f"error: set --derived or {DERIVED_ENV} to the folder derive wrote", file=sys.stderr)
+        return 2
+    meta = args.meta or os.environ.get(META_ENV)
+    run_stdio(Path(derived), Path(meta) if meta else None)
+    return 0
+
+
 def _probe(args: argparse.Namespace, client: HealthApi) -> int:
     from .devtools.probe import probe
 
@@ -299,6 +334,7 @@ COMMANDS: dict[str, Command] = {
     "demo": _demo,
     "derive": _derive,
     "query": _query,
+    "mcp": _mcp,
     "probe": _with_client(_probe),
     "probe-tcx": _with_client(_probe_tcx),
     "probe-more": _with_client(_probe_more),

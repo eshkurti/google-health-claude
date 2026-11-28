@@ -70,6 +70,12 @@ PINNED: dict[str, tuple[Option, ...]] = {
         (("--seed",), "seed", 7, False, "int"),
         (("--weeks",), "weeks", 6, False, "int"),
     ),
+    # The MCP server (docs/mcp-spec.md section 8); Claude Code and Claude Desktop configs
+    # name these flags, so they are pinned too.
+    "mcp": (
+        (("--derived",), "derived", None, False, "path"),
+        (("--meta",), "meta", None, False, "path"),
+    ),
 }
 
 # The exact command lines of the data repo's workflow (its .github/workflows/fetch.yml).

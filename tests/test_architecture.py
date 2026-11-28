@@ -108,6 +108,8 @@ def test_query_imports_only_derive_schema() -> None:
 
 def test_mcp_server_imports_only_query() -> None:
     server = [m for m in modules() if within(m, "mcp_server")]
+    assert f"{PACKAGE}.mcp_server.server" in server  # the rule is not vacuous
+    assert f"{PACKAGE}.mcp_server" in imports_of(modules()[f"{PACKAGE}.cli"])
     outside = sorted(
         f"{module} imports {imported}"
         for module in server

@@ -136,7 +136,10 @@ Pace text and seconds are presentation and belong in `mcp_server/responses.py`.
   according to its docs). `get_runs` returns at most 50 runs, or 10 with splits; `get_trend`
   returns at most 120 day rows.
 - Output: each tool's return type is a TypedDict, so the SDK publishes an `outputSchema` and
-  returns `structuredContent` together with the same JSON as text.
+  returns `structuredContent` together with the same JSON as text (indented by 2; confirmed
+  with `mcp` 2.3.0). The SDK also checks every answer against that schema. The TypedDicts
+  come from `typing_extensions`, because pydantic refuses `typing.TypedDict` before Python
+  3.12.
 - Server `instructions` (sent at initialize):
 
   > Read-only access to one person's Fitbit data (runs, sleep, recovery), derived daily from
@@ -163,9 +166,10 @@ Description:
 > day, the last day whose values are final (complete_through), partial days that can still
 > change, calendar days with no data at all, days missing individual metrics, record counts
 > and when the data was last fetched (UTC). Call it when the user asks whether the data is
-> current, when "today" or "this week" is ambiguous, or when another tool reports no data for
-> a date. Every other tool already ends with a short data_freshness block, so you do not need
-> to call this before each question. It takes no parameters.
+> current, when "today" or "this week" is ambiguous, or when another tool, such as
+> check_recovery, reports no data for a date. Every other tool already ends with a short
+> data_freshness block, so you do not need to call this before each question. It takes no
+> parameters.
 
 Example:
 
@@ -455,7 +459,10 @@ Example, "how are my long runs developing":
      "distance_km": 13.124, "duration_s": 5523, "pace_per_km": "7:01", "pace_s_per_km": 421}
   ],
   "data_freshness": {"last_day": "2026-10-26", "complete_through": "2026-10-23", "last_fetch_utc": "2026-10-26T04:10:00Z"},
-  "caveats": ["run-20261025 is on a partial day (2026-10-25); its values can still change."]
+  "caveats": [
+    "The data starts on 2026-10-05; earlier days are unknown, not zero.",
+    "run-20261025 is on a partial day (2026-10-25); its values can still change."
+  ]
 }
 ```
 
@@ -618,8 +625,10 @@ without it, the message says to use the latest week from `compare_weeks`:
 
 ## 7. Error cases
 
-Tool errors are raised as `ToolError` (the call returns `isError: true` and the model sees the
-message). Each message says what happened and what to do next. Messages never contain a cell
+Tool errors are raised as `ToolError`: the call returns `isError: true`, and the model sees
+the message after the SDK's prefix, e.g. "Error executing tool check_recovery: No data for
+2026-10-21 …" (`mcp` 2.3.0). The messages below are what follows the prefix. Each message says
+what happened and what to do next. Messages never contain a cell
 value, a note's text or a file system path (the path goes to the stderr log only), so they stay
 safe when the server is hosted later.
 
@@ -629,19 +638,20 @@ safe when the server is hosted later.
 | Neither `--derived` nor `GHC_DERIVED_DIR` set | CLI start | Exit 2, stderr names both. |
 | Derived folder missing or unreadable | any tool | The server still starts and logs the path to stderr. Tool: "The derived data folder configured for this server cannot be read. Tell the user to check GHC_DERIVED_DIR (or --derived) in the MCP configuration and to run git pull in the data repo. Retrying will not help." |
 | A table's CSV missing (not `notes.csv`) | any tool | "The derived data is incomplete: daily.csv is missing. Tell the user to pull the data repo again; the daily workflow writes all tables together." |
-| `notes.csv` missing | any tool | Not an error: `notes: []`, caveat "notes.csv not found; no notes available". |
+| `notes.csv` missing | any tool | Not an error: `notes: []`, caveat "notes.csv not found; no notes available." |
 | CSV malformed (bad header, row length, kind) | any tool | "daily.csv could not be read (row 12: resting_hr_bpm is not a valid REAL). The files may be mid-update after a git pull: retry once; if it persists, tell the user to re-run derive." The row and column come from `query.reader`, which never quotes a cell. |
-| `_meta.json` missing or unreadable | any tool | Not an error: `last_fetch_utc: null`, caveat "last fetch time unknown (_meta.json not available)". |
-| Date not `YYYY-MM-DD` | schema | Rejected by input validation before the tool runs (pattern in the schema). |
+| `_meta.json` missing or unreadable | any tool | Not an error: `last_fetch_utc: null`, caveat "Last fetch time unknown (_meta.json not available)." |
+| Date not `YYYY-MM-DD` | schema | Rejected by input validation before the tool runs (pattern in the schema). It is not a JSON-RPC error: the call returns `isError: true` with pydantic's message, e.g. "Error executing tool get_runs: 1 validation error for get_runsArguments … String should match pattern …". That message quotes the rejected argument (the caller's own input), never data. |
 | Impossible date, e.g. `2026-02-30` | any tool | "start_date '2026-02-30' is not a real date; use YYYY-MM-DD, e.g. 2026-10-05." |
 | `start_date` after `end_date` | ranged tools | "start_date 2026-10-20 is after end_date 2026-10-10; swap them." |
 | Range with no data | ranged tools | Not an error: empty rows, summaries `null`, caveat "No data between 2026-11-01 and 2026-11-07; the data covers 2026-10-05 to 2026-10-26." |
 | Range partly outside the data | ranged tools | Not an error: caveat "The data starts on 2026-10-05; earlier days are unknown, not zero." |
 | `check_recovery` on a day without data | `check_recovery` | "No data for 2026-10-21 (a day with no data at all). Nearest days with data: 2026-10-20 and 2026-10-22." |
+| `check_recovery` before the first day | `check_recovery` | "No data for 2026-09-01: the data starts on 2026-10-05. Call check_recovery with a date from 2026-10-05 on." |
 | `check_recovery` after the last day | `check_recovery` | "No data for 2026-11-02: the data ends on 2026-10-26 (final through 2026-10-23). Call check_recovery without a date for the latest day, or tell the user the data has not been fetched yet." |
 | Day exists but has no resting HR or HRV | `check_recovery` | Not an error: those signals are `null`, with a caveat naming the missing metrics. |
-| More than 120 day rows | `get_trend` | "This range has 200 days; group_by='day' returns at most 120. Use group_by='week', or narrow the range." |
-| Unknown metric, too many metrics, `weeks` or `limit` out of range | schema | Rejected by input validation (enum, `maxItems`, `ge`/`le`). |
+| More than 120 day rows | `get_trend` | "This range has 140 days with data; group_by='day' returns at most 120. Use group_by='week', or narrow the range." The count is of days with data (the rows), not calendar days. |
+| Unknown metric, too many metrics, `weeks` or `limit` out of range | schema | Rejected by input validation (enum, `maxItems`, `ge`/`le`), as for a date that is not `YYYY-MM-DD`. |
 | Unexpected exception | any tool | SDK default: the model sees only "Error executing tool …" and the traceback goes to stderr. Tests make sure every case above is handled before it reaches this. |
 
 ## 8. Configuration
@@ -655,7 +665,8 @@ The server takes two settings. A command-line flag wins over an environment vari
 
 Entry point: `python -m google_health_claude mcp [--derived DIR] [--meta PATH]` (a new
 subcommand, pinned in `tests/test_cli_contract.py`). It logs to stderr only, at WARNING by
-default, and never logs data values or notes.
+default (`MCPServer(log_level="WARNING")`; the SDK's default, INFO, would also log the names of
+rejected arguments), and never logs data values or notes.
 
 ### 8.1 Data repo prerequisite (a check, not a change)
 
@@ -809,13 +820,15 @@ StdioServerParameters(
         "--meta",
         str(GOLDEN / "raw" / "_meta.json"),
     ],
-    env={...},  # explicit: the child does not inherit the environment
+    env={...},  # merged over the SDK's short allow-list of inherited variables
 )
 ```
 
 It initializes, lists the tools, calls `get_data_status` and `check_recovery` for 2026-10-20,
-reads `health://schema`, and checks the server exits when the client closes. The child's
-environment passes `PATH` and, on Windows, `SYSTEMROOT` (Python needs it there), plus
+reads `health://schema`, and checks the server exits when the client closes. The child does
+not inherit the whole environment: `mcp` 2.3.0 passes only an allow-list (on Windows it
+includes `PATH` and `SYSTEMROOT`, which Python needs there; on POSIX `HOME`, `PATH` and a few
+more) and merges `env` over it. The test still passes `PATH` and `SYSTEMROOT` explicitly, plus
 `PYTHONPATH=src` so it runs without an install.
 
 ### 10.4 Supporting changes
@@ -880,8 +893,26 @@ Each step is its own commit, and each passes ruff, mypy and pytest:
 
 The data repo needs no change (section 8.1).
 
-Some SDK behaviour this spec relies on is not yet confirmed: JSON returned as text next to
-`structuredContent`, how schema validation errors reach the model, and the schema generated
-for the `metrics` array. If the SDK turns out to behave differently on any of these points,
-the build session updates this spec in the same commit as the code, and the example test
-(section 10.2) keeps the two in line.
+The SDK behaviour this spec relies on was checked against `mcp` 2.3.0 during the build
+(2026-11-28), with the installed package and its docs:
+
+1. `MCPServer` (`from mcp.server import MCPServer`) takes `instructions=` and `log_level=`;
+   `server.run("stdio")` serves over stdio. As specified.
+2. `ToolAnnotations(read_only_hint=True, open_world_hint=False)` (`mcp.types`) uses snake_case
+   fields. As specified.
+3. A TypedDict return type gives an `outputSchema`, `structuredContent` and the same JSON as a
+   text block. As specified.
+4. Schema validation errors reach the model as an `isError: true` tool result with pydantic's
+   message, not as a JSON-RPC error. Section 7 now says so.
+5. `list[Metric]` with `min_length=1, max_length=6` becomes `"type": "array"` with
+   `"items": {"enum": [...]}`, `minItems` and `maxItems`; an optional date is
+   `anyOf: [{"type": "string", "pattern": ...}, {"type": "null"}]`. As specified.
+6. A `ToolError` (`mcp.server.mcpserver.exceptions`) reaches the model as
+   "Error executing tool <name>: <message>"; any other exception as
+   "Error executing tool <name>" only. The prefix was not in this spec; section 7 now has it.
+   The in-memory `Client(server)` (`from mcp import Client`) has snake_case results
+   (`structured_content`, `is_error`).
+
+The stdio client's environment (section 10.3) also differs: the child gets an allow-list of
+the parent's variables, not nothing. The example test (section 10.2) keeps code and spec in
+line from here on.
