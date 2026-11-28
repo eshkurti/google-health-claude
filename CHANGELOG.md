@@ -14,6 +14,13 @@ tables. The new server only reads `derive`'s output.
   stand in for the flags. It needs the new optional extra: `pip install -e ".[mcp]"`.
   The design, with an example answer of every tool pinned by a test, is in
   `docs/mcp-spec.md`.
+- Opt-in auto-pull for the MCP server: with `GHC_AUTO_PULL=1` or `--auto-pull`, a tool
+  call first runs `git pull --ff-only` in the data repo's clone, at most once per
+  `GHC_PULL_INTERVAL_MIN` / `--pull-interval` minutes (default 30), one pull at a time.
+  It skips the pull when the work tree has uncommitted changes, never prompts, stops
+  after 10 seconds, and turns every failure into a caveat. `data_freshness` (and
+  `get_data_status`) gain `last_pull_utc` and `pull_status` (`ok`, `skipped_dirty`,
+  `failed`, `not_due`, `disabled`). Off by default; `docs/mcp-spec.md` section 13.
 - `google_health_claude.query.insights`: the answers behind the tools as pure functions
   over `HealthData` (recovery signals against a 28-day baseline, 7-day load, week-on-week
   changes, run selection, trends with stats).

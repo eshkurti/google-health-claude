@@ -21,7 +21,7 @@ flowchart LR
 | `google-health-claude` (this repo) | public | the code and docs, no personal data |
 | `google-health-claude-data` | private | the fetched data, the scheduled workflow and the secrets |
 
-The private repo's workflow checks out this repo, runs `fetch` and `derive` on GitHub's servers every morning and commits the new files. No machine of mine has to be on. On my laptop, a `git pull` is all it takes before Claude can answer from the new data through the [MCP server](#ask-claude-through-mcp).
+The private repo's workflow checks out this repo, runs `fetch` and `derive` on GitHub's servers every morning and commits the new files. No machine of mine has to be on. On my laptop, a `git pull` is all it takes before Claude can answer from the new data through the [MCP server](#ask-claude-through-mcp), and with auto-pull on the server does that pull itself.
 
 ## What gets stored
 
@@ -82,7 +82,7 @@ flowchart LR
 | `devtools/` | `probe`, `probe-tcx` and `probe-more`: live API exploration |
 | `records.py`, `config.py` | pure record helpers and constants shared by every layer |
 
-Dependencies point one way, and `tests/test_architecture.py` checks it from the source: `derive` never imports `api` or `fetch`, `query` imports nothing from the package but `derive/schema.py`, only `cli` imports `devtools`, `demo` and `mcp_server`, `mcp_server` imports only `query`, and `records` and `config` import nothing from the package. Every module is checked with strict mypy, and `tests/test_cli_contract.py` pins every existing subcommand and option, because the data repo's daily workflow depends on them.
+Dependencies point one way, and `tests/test_architecture.py` checks it from the source: `derive` never imports `api` or `fetch`, `query` imports nothing from the package but `derive/schema.py`, only `cli` imports `devtools`, `demo` and `mcp_server`, `mcp_server` imports only `query`, only `mcp_server/autopull.py` starts a process (`git`), and `records` and `config` import nothing from the package. Every module is checked with strict mypy, and `tests/test_cli_contract.py` pins every existing subcommand and option, because the data repo's daily workflow depends on them.
 
 ## Design notes
 
@@ -147,7 +147,7 @@ Run the tests with `pip install -e ".[dev]"` and `pytest`. A golden test pins th
 
 ## Ask Claude through MCP
 
-`python -m google_health_claude mcp` is a local, read-only [Model Context Protocol](https://modelcontextprotocol.io) server over the derived tables, for Claude Code and Claude Desktop. It runs on your machine over stdio, reads only the CSV files `derive` wrote (and `last_fetch_utc` from `_meta.json`), and never touches the network or writes a file. It reads the files again on every call, so after a `git pull` in the data repo the next answer uses the new data without a restart.
+`python -m google_health_claude mcp` is a local, read-only [Model Context Protocol](https://modelcontextprotocol.io) server over the derived tables, for Claude Code and Claude Desktop. It runs on your machine over stdio, reads only the CSV files `derive` wrote (and `last_fetch_utc` from `_meta.json`), and never touches the network or writes a file unless you turn on auto-pull (below). It reads the files again on every call, so after a `git pull` in the data repo the next answer uses the new data without a restart.
 
 Five tools, one per question rather than one per table. The server does the arithmetic (baselines, deltas, weekly changes), so the model does not:
 
@@ -175,6 +175,7 @@ python -c "import sys; print(sys.executable)"   # the full python.exe path for t
 claude mcp add --scope user `
   --env GHC_DERIVED_DIR=C:\path\to\google-health-claude-data\derived `
   --env GHC_META_PATH=C:\path\to\google-health-claude-data\data\_meta.json `
+  --env GHC_AUTO_PULL=1 `
   --transport stdio google-health `
   -- C:\path\to\python.exe -m google_health_claude mcp
 claude mcp list        # google-health should show as connected
@@ -190,7 +191,8 @@ claude mcp list        # google-health should show as connected
       "args": ["-m", "google_health_claude", "mcp"],
       "env": {
         "GHC_DERIVED_DIR": "C:\\path\\to\\google-health-claude-data\\derived",
-        "GHC_META_PATH": "C:\\path\\to\\google-health-claude-data\\data\\_meta.json"
+        "GHC_META_PATH": "C:\\path\\to\\google-health-claude-data\\data\\_meta.json",
+        "GHC_AUTO_PULL": "1"
       }
     }
   }
@@ -199,13 +201,15 @@ claude mcp list        # google-health should show as connected
 
 Use the full path to `python.exe`: Claude Desktop does not activate virtual environments, and its `PATH` may differ from your shell's. Backslashes are doubled in JSON. The server logs to stderr only (Claude Desktop keeps it in `%APPDATA%\Claude\logs\mcp-server-google-health.log`) and never logs a data value. `--derived` and `--meta` work in place of the two environment variables.
 
+**Auto-pull (opt-in).** With `GHC_AUTO_PULL=1` (or `--auto-pull`), a tool call first runs `git pull --ff-only` in the data repo's clone, at most once every 30 minutes (`GHC_PULL_INTERVAL_MIN` or `--pull-interval`), so answers use the daily job's data without a manual pull. It never pulls over uncommitted changes (such as `notes.csv` edits), never prompts for credentials, gives up after 10 seconds, and never fails a question: when it cannot pull, the answer comes from the local files with a caveat saying so, and `data_freshness` reports `last_pull_utc` and `pull_status`. Leave the variable out to keep pulling by hand. Details: [docs/mcp-spec.md](docs/mcp-spec.md) section 13.
+
 **Microsoft Store install of Claude Desktop.** The app keeps its data outside `%APPDATA%`: the config is `%LOCALAPPDATA%\Claude-Data\claude_<id>\claude_desktop_config.json` (`<id>` is the app package's suffix) and the logs are in `%LOCALAPPDATA%\Claude\Logs\`. Settings > Developer > Edit Config opens the file the app really reads. The app keeps its own preferences in that file and can rewrite it while it runs, so check that the `google-health` entry is still there before restarting (`Select-String -Path <config> -Pattern google-health`); if it is gone, quit the app from the tray, add it again, then start the app.
 
-Try it on invented data first: point `GHC_DERIVED_DIR` at `tests\golden\expected` and `GHC_META_PATH` at `tests\golden\raw\_meta.json` in this repo, and ask "Was I recovered on 20 October?".
+Try it on invented data first: point `GHC_DERIVED_DIR` at `tests\golden\expected` and `GHC_META_PATH` at `tests\golden\raw\_meta.json` in this repo, and ask "Was I recovered on 20 October?". Leave `GHC_AUTO_PULL` out for that: the golden folder is inside this repo, so auto-pull would pull this repo instead of the data repo.
 
 ## Privacy
 
-Personal use only. The MCP server runs locally and sends nothing anywhere itself; what Claude reads through it becomes part of that chat, like anything else you share with Claude. See the [privacy policy](https://eshkurti.github.io/google-health-claude/privacy).
+Personal use only. The MCP server runs locally and sends nothing anywhere itself (with auto-pull on, it only fetches from the data repo's own git remote); what Claude reads through it becomes part of that chat, like anything else you share with Claude. See the [privacy policy](https://eshkurti.github.io/google-health-claude/privacy).
 
 ## License
 
