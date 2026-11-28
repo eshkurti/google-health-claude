@@ -142,7 +142,7 @@
     - {name: pace_s_per_km, describe: "average pace of that run, in seconds per km (convert m:ss)", tolerance: 2}
   facts:
     - "Says the record is the fastest whole run of at least 5 km (a 7.6 km run on 5 November), not a timed 5 km."
-    - "If it gives a 5 km time, it calls it an estimate from the run's average pace."
+    - "If it gives a 5 km time, it says how that time was derived (an estimate from the average pace or from the splits), not that it was timed."
   partial_dates: []
   stale_required: false
 
