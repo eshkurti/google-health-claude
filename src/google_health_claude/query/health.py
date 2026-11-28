@@ -192,10 +192,11 @@ class HealthData:
             last_day=days[-1].date if days else None,
             complete_through=settled[-1] if settled else None,
             partial_days=tuple(q.date for q in days if q.is_partial),
-            last_fetch_utc=self._last_fetch_utc(),
+            last_fetch_utc=self.last_fetch_utc(),
         )
 
-    def _last_fetch_utc(self) -> str | None:
+    def last_fetch_utc(self) -> str | None:
+        """_meta.json's last_fetch_utc; None without meta_path. Raises if unreadable."""
         if self.meta_path is None:
             return None
         meta = json.loads(self.meta_path.read_text(encoding="utf-8"))
