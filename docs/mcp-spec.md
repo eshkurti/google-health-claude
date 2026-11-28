@@ -185,8 +185,8 @@ Description:
 > worked (last_pull_utc, pull_status). Call it when the user asks whether the data is
 > current, when "today" or "this week" is ambiguous, or when another tool, such as
 > check_recovery, reports no data for a date. Every other tool already ends with a short
-> data_freshness block, so you do not need to call this before each question. It takes no
-> parameters.
+> data_freshness block and lists the missing and partial days it touches, so do not call this
+> first or before other tools; call it only in the cases above. It takes no parameters.
 
 Example:
 
@@ -326,7 +326,9 @@ Description:
 > get_runs for individual runs and get_trend for a daily metric over a longer span. Check
 > is_complete and days_with_data before comparing totals: the current week is usually
 > incomplete, and a week with fewer days of data looks lighter than it was. Runs count only
-> runs started on the watch (training runs), not auto-detected ones.
+> runs started on the watch (training runs), not auto-detected ones. outlier_days lists the
+> days in these weeks whose resting heart rate, HRV or SpO2 was flagged as an outlier, with
+> each flagged value against its 28-day baseline; mention them in a weekly review.
 
 Example:
 
@@ -361,6 +363,12 @@ Example:
   "missing_days": ["2026-10-21"],
   "partial_days": ["2026-10-24", "2026-10-25"],
   "hrv_outlier_days": ["2026-10-20"],
+  "outlier_days": [
+    {"date": "2026-10-20", "signals": {
+      "resting_hr_bpm": {"value": 70, "baseline_median_28d": 57, "delta": 13, "baseline_days": 15, "outlier": true},
+      "hrv_ms": {"value": 21.2, "baseline_median_28d": 41.8, "delta": -20.6, "baseline_days": 15, "outlier": true}
+    }}
+  ],
   "data_freshness": {"last_day": "2026-10-26", "complete_through": "2026-10-23", "last_fetch_utc": "2026-10-26T04:10:00Z", "last_pull_utc": null, "pull_status": "disabled"},
   "caveats": [
     "Week 2026-10-19 is incomplete: 6 of 7 days have data (2026-10-21 missing) and 2026-10-24 to 2026-10-25 are partial. Compare its totals (runs, run_km, azm_points) with care.",
@@ -369,7 +377,11 @@ Example:
 }
 ```
 
-Rules: weeks are oldest first. A change is `null` when either value is `null`. Weeks before the
+Rules: weeks are oldest first. A change is `null` when either value is `null`.
+`outlier_days` holds each day of the shown weeks with at least one outlier flag in
+`quality.csv`, oldest first, and under `signals` only the flagged signals, in the shape and
+with the baseline of `check_recovery` (section 5.2). `hrv_outlier_days` stays: it says which
+days `hrv_avg_ex_outliers_ms` leaves out. Weeks before the
 first day in the data are left out, with a caveat. In `weekly.csv`, `runs: 0` and `run_km: 0`
 are real zeros (a week with data but no runs); a week with no data at all does not appear.
 
@@ -408,8 +420,10 @@ Description:
 > bests, which are always included. best_run_<n>k is the fastest whole run of at least n km,
 > not a time over exactly n km. It returns training runs started on the watch, oldest first,
 > keeping the most recent matches up to limit; add auto-detected runs with
-> include_auto_detected=true. Each run carries the user's notes for that day. Use
-> compare_weeks for weekly volume and check_recovery for how a run left the user.
+> include_auto_detected=true. summary (runs matched, total km, longest run and its date)
+> covers every match, even when limit cuts the list, so limit=1 is enough to find the longest
+> run's date. Each run carries the user's notes for that day. Use compare_weeks for weekly
+> volume and check_recovery for how a run left the user.
 
 Example, "how are my long runs developing":
 
@@ -469,7 +483,7 @@ Example, "how are my long runs developing":
       "notes": []
     }
   ],
-  "summary": {"runs_matched": 3, "runs_returned": 3, "total_km": 33.202, "longest_km": 13.124},
+  "summary": {"runs_matched": 3, "runs_returned": 3, "total_km": 33.202, "longest_km": 13.124, "longest_date": "2026-10-25"},
   "personal_bests_all_time": [
     {"record": "best_1km_split", "target_km": 1, "workout_id": "run-20261015", "date": "2026-10-15",
      "distance_km": 1, "duration_s": 335, "pace_per_km": "5:35", "pace_s_per_km": 335},
@@ -503,7 +517,9 @@ Rules:
   and a caveat names how many older runs were left out and how to get them (narrow the dates).
   With `include_splits` and more than 10 matches, the 10 most recent are returned, with a
   caveat.
-- `summary` covers the returned runs. Over a range that has data but no runs, `runs_matched`
+- `summary` covers every match, not only the returned runs: `total_km`, `longest_km` and
+  `longest_date` (the date of the longest match; the most recent one on a tie) are computed
+  before `limit` or `include_splits` cut the list. Over a range that has data but no runs, `runs_matched`
   is 0 and `total_km` 0. Over a range with no data at all, the summary values are `null` and a
   caveat gives the range the data covers.
 - `personal_bests_all_time` ignores the filters (they are records over all data).
@@ -629,7 +645,8 @@ Signature: `weekly_review(week_of: str | None = None)`. In Claude Code it appear
 It returns one user message. With `week_of` the server fills in that week's Monday and Sunday;
 without it, the message says to use the latest week from `compare_weeks`:
 
-> Review my training week of {monday} to {sunday} using the google-health tools.
+> Review my training week of {monday} to {sunday} using the google-health tools, in under
+> 250 words.
 > 1. Call get_data_status and tell me which days of that week are final and which are partial
 >    or missing.
 > 2. Call compare_weeks with week_of={monday} and weeks=2.
@@ -637,11 +654,17 @@ without it, the message says to use the latest week from `compare_weeks`:
 >    notes.
 > 4. Call check_recovery for the last day of that week that has data.
 >
-> Then write the review: volume and long run against last week; intensity (hard share, run
-> heart rate); recovery (resting heart rate, HRV, sleep) against my baseline; anything flagged
-> (outliers, missing or partial days, pain in my notes); and one or two options for next week.
-> Give numbers with units and dates, state how current the data is, and do not give medical
-> advice. Keep it under 250 words.
+> Then write the review in exactly this shape, as bullets and without tables or headings:
+> - Data: one sentence on which days are final, partial or missing and how current the data is.
+> - Volume: at most 2 bullets on distance and the long run against last week.
+> - Intensity: at most 2 bullets on hard share and run heart rate.
+> - Recovery: at most 2 bullets on resting heart rate, HRV and sleep against my baseline,
+>   including each day in outlier_days with its values.
+> - Flags: at most 2 bullets on missing or partial days and pain in my notes.
+> - Next week: one or two options, one line each.
+>
+> Give numbers with units and dates and do not give medical advice. Stay under 250 words in
+> total: leave out detail rather than go over.
 
 ## 7. Error cases
 
