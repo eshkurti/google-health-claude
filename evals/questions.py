@@ -22,6 +22,7 @@ class Number:
     tolerance: float
     required: bool
     expected: Value
+    alternatives: tuple[Value, ...] = ()  # equally right values (another valid method)
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,10 @@ def _number(raw: dict[str, Any], expected: dict[str, Value], qid: str) -> Number
         raise ValueError(f"{qid}: {name} is kind {kind} but its expected value is {value!r}")
     if kind == "number" and "tolerance" not in raw:
         raise ValueError(f"{qid}: number {name} needs a tolerance")
+    others = list(raw.get("alternatives", []))
+    unknown = [a for a in others if a not in expected]
+    if unknown:
+        raise ValueError(f"{qid}: alternatives of {name} without expected values: {unknown}")
     return Number(
         name=name,
         describe=raw["describe"],
@@ -58,6 +63,7 @@ def _number(raw: dict[str, Any], expected: dict[str, Value], qid: str) -> Number
         tolerance=float(raw.get("tolerance", 0)),
         required=bool(raw.get("required", True)),
         expected=value,
+        alternatives=tuple(expected[a] for a in others),
     )
 
 

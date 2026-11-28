@@ -10,7 +10,9 @@
 #   numbers       graded by code: a blind extractor reads the value the answer states for
 #                 each, then |stated - expected| <= tolerance (dates: equal). required:
 #                 false means a missing value is not a failure (a wrong one still is).
-#   facts         what the answer must state; graded by the LLM grader
+#                 alternatives names other values in expected.py that are equally right
+#                 (another valid method); the number passes within tolerance of any.
+#   facts        what the answer must state; graded by the LLM grader
 #   partial_dates days the answer depends on that are partial or missing; the answer must
 #                 say so (criterion partial_flags)
 #   stale_required the answer must notice the data is old (last fetch 16 Nov) and point to
@@ -26,14 +28,14 @@
     Compare my average heart rate on easy runs in weeks 1-2 vs weeks 5-6 at similar pace.
     Has my aerobic fitness improved?
   numbers:
-    - {name: easy_hr_weeks_1_2_bpm, describe: "average heart rate of the easy runs in weeks 1-2, bpm", tolerance: 1.0}
-    - {name: easy_hr_weeks_5_6_bpm, describe: "average heart rate of the easy runs in weeks 5-6, bpm", tolerance: 1.0}
-    - {name: easy_pace_weeks_1_2_s_per_km, describe: "average pace of the easy runs in weeks 1-2, in seconds per km (convert m:ss)", tolerance: 4}
-    - {name: easy_pace_weeks_5_6_s_per_km, describe: "average pace of the easy runs in weeks 5-6, in seconds per km (convert m:ss)", tolerance: 4}
+    - {name: easy_hr_weeks_1_2_bpm, describe: "average heart rate of the easy runs in weeks 1-2, bpm", tolerance: 1.0, alternatives: [easy_hr_weeks_1_2_same_km_bpm]}
+    - {name: easy_hr_weeks_5_6_bpm, describe: "average heart rate of the easy runs in weeks 5-6, bpm", tolerance: 1.0, alternatives: [easy_hr_weeks_5_6_same_km_bpm]}
+    - {name: easy_pace_weeks_1_2_s_per_km, describe: "average pace of the easy runs in weeks 1-2, in seconds per km (convert m:ss)", tolerance: 4, alternatives: [easy_pace_weeks_1_2_same_km_s_per_km]}
+    - {name: easy_pace_weeks_5_6_s_per_km, describe: "average pace of the easy runs in weeks 5-6, in seconds per km (convert m:ss)", tolerance: 4, alternatives: [easy_pace_weeks_5_6_same_km_s_per_km]}
   facts:
     - "Compares easy runs only: leaves out the tempo runs (hard share around 90%) and the long runs of 8 km or more, or says clearly which runs it compared."
     - "Says the easy-run heart rate is essentially unchanged (within about 1 bpm) between the two periods."
-    - "Says the easy pace in weeks 5-6 is faster (by roughly 8 seconds per km) at that same heart rate, so efficiency improved modestly."
+    - "Says the easy pace in weeks 5-6 is faster at about the same heart rate, so efficiency improved modestly: roughly 8 seconds per km comparing whole runs, or roughly 12 seconds per km comparing the same km splits (km 1-4, which every easy run has in full). Either method is right."
   partial_dates: []
   stale_required: false
 

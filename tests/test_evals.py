@@ -81,6 +81,26 @@ def test_a_number_without_an_expected_value_is_refused(tmp_path: Path) -> None:
         questions.load(broken)
 
 
+def test_alternatives_must_have_expected_values(tmp_path: Path) -> None:
+    text = questions.QUESTIONS.read_text(encoding="utf-8")
+    broken = tmp_path / "q.yaml"
+    broken.write_text(text.replace("[easy_hr_weeks_1_2_same_km_bpm]", "[nowhere]"), "utf-8")
+    with pytest.raises(ValueError, match="alternatives of easy_hr_weeks_1_2_bpm"):
+        questions.load(broken)
+
+
+def test_q01_accepts_whole_runs_or_the_same_km_splits() -> None:
+    (q01,) = questions.select(questions.load(), "q01_easy_hr")
+    paces = {n.name: (n.expected, n.alternatives) for n in q01.numbers}
+    assert paces["easy_pace_weeks_1_2_s_per_km"] == (405.58, (413.35,))
+    assert paces["easy_pace_weeks_5_6_s_per_km"] == (397.72, (401.5,))
+    early = next(n for n in q01.numbers if n.name == "easy_pace_weeks_1_2_s_per_km")
+    assert grade.check_number(early, 413).passed  # the same-km method
+    assert grade.check_number(early, 405).passed  # whole runs
+    assert not grade.check_number(early, 400).passed  # neither (5.6 and 13.4 away)
+    assert "[405.58, 413.35]" in grade.grade_prompt(q01, "ANSWER")
+
+
 def test_the_weekly_review_uses_the_servers_prompt_only_with_the_server() -> None:
     (review,) = questions.select(questions.load(), "q13_weekly_review")
     assert review.prompt_for("mcp") == "/mcp__google-health__weekly_review 2026-11-09"
@@ -123,8 +143,9 @@ def test_the_extractor_never_sees_the_expected_values() -> None:
         for n in q.numbers:
             if isinstance(n.expected, str) and n.expected not in q.question + n.describe:
                 assert n.expected not in prompt, (q.id, n.name)
-            if isinstance(n.expected, float):  # no worked example lands within the tolerance
-                assert all(abs(x - n.expected) > n.tolerance for x in examples), (q.id, n.name)
+            for right in (n.expected, *n.alternatives):
+                if isinstance(right, float):  # no worked example lands within the tolerance
+                    assert all(abs(x - right) > n.tolerance for x in examples), (q.id, n.name)
         assert "tolerance" not in prompt.lower()
 
 

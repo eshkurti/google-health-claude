@@ -63,23 +63,33 @@ class NumberGrade:
     tolerance: float
     required: bool
     passed: bool | None  # None: not stated and not required (does not count)
+    alternatives: tuple[float | str, ...] = ()  # equally right values (another method)
 
 
 def check_number(number: Number, stated: float | str | None) -> NumberGrade:
+    """Passes within the tolerance of the expected value or of any alternative."""
+    right = (number.expected, *number.alternatives)
     if stated is None:
         passed: bool | None = False if number.required else None
     elif number.kind == "date":
-        passed = str(stated).strip() == number.expected
+        passed = str(stated).strip() in right
     else:
         try:
             value = float(stated)
         except (TypeError, ValueError):
             passed = False
         else:
-            expected = float(number.expected)
-            passed = math.isfinite(value) and abs(value - expected) <= number.tolerance + 1e-9
+            passed = math.isfinite(value) and any(
+                abs(value - float(r)) <= number.tolerance + 1e-9 for r in right
+            )
     return NumberGrade(
-        number.name, number.expected, stated, number.tolerance, number.required, passed
+        number.name,
+        number.expected,
+        stated,
+        number.tolerance,
+        number.required,
+        passed,
+        number.alternatives,
     )
 
 
@@ -141,7 +151,13 @@ def grade_schema(question: Question) -> dict[str, Any]:
 
 def grade_prompt(question: Question, answer: str) -> str:
     facts = "\n".join(f"- fact_{i}: {f}" for i, f in enumerate(question.facts, 1))
-    expected = json.dumps({n.name: n.expected for n in question.numbers})
+    # A number with alternatives shows every right value: [expected, *alternatives].
+    expected = json.dumps(
+        {
+            n.name: [n.expected, *n.alternatives] if n.alternatives else n.expected
+            for n in question.numbers
+        }
+    )
     if question.partial_dates:
         days = ", ".join(DAY_STATUS.get(d, d) for d in question.partial_dates)
         partial = PARTIAL_RULE.format(days=days)

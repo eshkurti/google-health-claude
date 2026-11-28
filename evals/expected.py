@@ -132,14 +132,34 @@ def partial_days(t: Tables) -> list[str]:
 # -- one function per question -------------------------------------------------------------
 
 
+def full_km(t: Tables, run: Row) -> dict[int, Row]:
+    """A run's whole-km splits by km number (a split of at least 0.99 km counts)."""
+    return {int(s["km_no"]): s for s in t.run_splits[run["id"]] if num(s, "distance_km") >= 0.99}
+
+
+def same_km_mean(t: Tables, runs: list[Row], kms: set[int], column: str) -> float:
+    """The mean of ``column`` over the given km splits of every run."""
+    return statistics.mean(num(full_km(t, r)[k], column) for r in runs for k in sorted(kms))
+
+
 def q01_easy_hr(t: Tables) -> dict[str, Value]:
     early = [r for r in runs_between(t, week_range(1)[0], week_range(2)[1]) if is_easy(r)]
     late = [r for r in runs_between(t, week_range(5)[0], week_range(6)[1]) if is_easy(r)]
+    # The other valid method: compare the same km splits, those every easy run has in full.
+    kms = set.intersection(*(set(full_km(t, r)) for r in early + late))
     return {
         "easy_hr_weeks_1_2_bpm": mean([num(r, "avg_hr_bpm") for r in early]),
         "easy_hr_weeks_5_6_bpm": mean([num(r, "avg_hr_bpm") for r in late]),
         "easy_pace_weeks_1_2_s_per_km": mean([pace_s(num(r, "pace_min_km")) for r in early]),
         "easy_pace_weeks_5_6_s_per_km": mean([pace_s(num(r, "pace_min_km")) for r in late]),
+        "easy_hr_weeks_1_2_same_km_bpm": round(same_km_mean(t, early, kms, "avg_hr_bpm"), 2),
+        "easy_hr_weeks_5_6_same_km_bpm": round(same_km_mean(t, late, kms, "avg_hr_bpm"), 2),
+        "easy_pace_weeks_1_2_same_km_s_per_km": round(
+            pace_s(same_km_mean(t, early, kms, "pace_min_km")), 2
+        ),
+        "easy_pace_weeks_5_6_same_km_s_per_km": round(
+            pace_s(same_km_mean(t, late, kms, "pace_min_km")), 2
+        ),
     }
 
 
