@@ -1,9 +1,18 @@
 # Changelog
 
-## Unreleased
+All notable changes to this project are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html): the command line and the
+derived tables are the public interface.
+
+## [Unreleased]
 
 ### Added
 
+- `docs/adr/`: seven architecture decision records, and `docs/setup.md` for running the
+  pipeline on your own data and connecting Claude (moved out of the README).
+- `tests/test_readme.py`: the README's sample output must match what the code prints on
+  the golden data.
 - `evals/`: 15 questions about an invented dataset, run through Claude Code headless with
   the MCP server and, as a baseline, with read access to the derived CSVs only. Numbers are
   graded by code, facts and behaviour by a separate grader. Results and method are in
@@ -20,8 +29,15 @@
 - The `weekly_review` prompt puts its 250-word limit first and asks for a fixed bullet shape,
   including the days in `outlier_days`.
 - `get_data_status`'s description says not to call it before other tools.
+- The README is reorganised for a first-time reader: a quickstart on demo data for Windows
+  and Unix, sample output, privacy, the MCP server with the eval results, testing, design
+  decisions and a roadmap. `pyproject.toml` gains project URLs, keywords and classifiers.
+  `demo-data/` and `demo-derived/`, the quickstart's folders, are git-ignored.
 
 ## 0.3.0 - 2026-11-28
+
+Never tagged; released as part of 1.0.0.
+
 
 Every existing command and option works as in 0.2.0, and `derive` writes the same
 tables. The new server only reads `derive`'s output.
@@ -51,7 +67,7 @@ tables. The new server only reads `derive`'s output.
   The test network guard now lets `socket.socketpair()` through (asyncio needs it on
   Windows) while every other connection still fails.
 
-## 0.2.0 - 2026-11-28
+## [0.2.0] - 2026-11-28
 
 Every existing command and option works as in 0.1.0; `derive` gives the same tables
 for the same raw data (checked with `scripts/compare_real.py` against real data).
@@ -87,7 +103,21 @@ for the same raw data (checked with `scripts/compare_real.py` against real data)
 - A TCX file whose compressed data is corrupt is reported as unreadable instead of
   stopping `derive`.
 
-## 0.1.0
+## [0.1.0] - 2026-11-27
 
-First version: `auth`, `probe`, `probe-tcx`, `probe-more`, `fetch`, `backfill` and
-`derive`.
+First version, running live.
+
+### Added
+
+- `auth`: the one-time browser sign-in with the nine read-only Google Health scopes.
+- `probe`, `probe-tcx` and `probe-more`: live exploration of which data types and TCX
+  exports work for a device, printing structure rather than values.
+- `fetch` and `backfill`: daily files of raw API objects (activity, heart rate, HRV, SpO2,
+  heart-rate zones, run VO2 max, sleep, workouts, weigh-ins) merged without erasing stored
+  data, and gzipped TCX files for recorded workouts.
+- `derive`: CSV tables and an optional SQLite file from the raw files, offline, with
+  deduplicated workouts, weigh-ins in their own table and outlier flags in `quality.csv`.
+
+[Unreleased]: https://github.com/eshkurti/google-health-claude/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/eshkurti/google-health-claude/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/eshkurti/google-health-claude/releases/tag/v0.1.0

@@ -22,6 +22,9 @@ _meta.json
 
 # Derived tables and SQLite built by `derive` (health data)
 /derived/
+# The README quickstart's invented demo data and its derived tables
+/demo-data/
+/demo-derived/
 *.sqlite
 *.sqlite3
 *.db

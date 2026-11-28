@@ -5,15 +5,40 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "google-health-claude"
 version = "0.3.0"
-description = "Pull your own Google Health (Fitbit) data into a git repo so Claude can analyse it."
+description = "Fetch your own Fitbit data from the Google Health API into git, derive tested tables, and let Claude query them through a local, read-only MCP server."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
+authors = [{ name = "Emil Shkurti" }]
+keywords = ["fitbit", "google-health", "health-data", "mcp", "model-context-protocol", "claude", "running", "sleep", "github-actions"]
+# No License classifier: the SPDX `license` string above replaces it (PEP 639).
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Utilities",
+]
 dependencies = [
     "requests>=2.31",
     "tzdata>=2024.1",
 ]
+
+[project.urls]
+Homepage = "https://eshkurti.github.io/google-health-claude/"
+Source = "https://github.com/eshkurti/google-health-claude"
+Changelog = "https://github.com/eshkurti/google-health-claude/blob/main/CHANGELOG.md"
+"Privacy policy" = "https://eshkurti.github.io/google-health-claude/privacy"
 
 [project.optional-dependencies]
 auth = ["google-auth-oauthlib>=1.2"]
