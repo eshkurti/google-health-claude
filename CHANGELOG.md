@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `evals/`: 15 questions about an invented dataset, run through Claude Code headless with
+  the MCP server and, as a baseline, with read access to the derived CSVs only. Numbers are
+  graded by code, facts and behaviour by a separate grader. Results and method are in
+  `evals/README.md`. Dev dependencies gain `pyyaml` and `types-PyYAML`.
+- `compare_weeks` returns `outlier_days`: each day in the shown weeks whose resting heart
+  rate, HRV or SpO2 was flagged, with the flagged values against their 28-day baseline.
+- `get_runs` returns `summary.longest_date`.
+
+### Changed
+
+- `get_runs`: `summary.total_km` and `summary.longest_km` now cover every matching run, not
+  only the runs returned, so they no longer shrink when `limit` or `include_splits` cut the
+  list.
+- The `weekly_review` prompt puts its 250-word limit first and asks for a fixed bullet shape,
+  including the days in `outlier_days`.
+- `get_data_status`'s description says not to call it before other tools.
+
 ## 0.3.0 - 2026-11-28
 
 Every existing command and option works as in 0.2.0, and `derive` writes the same

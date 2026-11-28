@@ -207,6 +207,21 @@ Use the full path to `python.exe`: Claude Desktop does not activate virtual envi
 
 Try it on invented data first: point `GHC_DERIVED_DIR` at `tests\golden\expected` and `GHC_META_PATH` at `tests\golden\raw\_meta.json` in this repo, and ask "Was I recovered on 20 October?". Leave `GHC_AUTO_PULL` out for that: the golden folder is inside this repo, so auto-pull would pull this repo instead of the data repo.
 
+### How well it answers
+
+[`evals/`](evals/README.md) asks Claude (Opus 5.5 in Claude Code) 15 realistic questions about an invented 6-week dataset in two ways. One goes through this server. The other gets read access to the same derived CSVs and `schema.md` only, which is how the earlier claude.ai Project setup worked. Code checks the numbers against values computed from the CSVs. A separate grader checks the facts each answer must state and four behaviours: no invented recovery score, no named illness, stale data leads to `git pull` rather than "sync the app", and partial or missing days are said in the answer.
+
+| After tuning (2026-11-28) | MCP server | Files only |
+|---|---|---|
+| Correct answers | 14/15 | 11/15 |
+| Numbers within tolerance | 57/59 | 56/58 |
+| Behaviour criteria met | 51/52 | 33/43 |
+| Tool calls per question | 2.4 | 7.3 |
+| Input tokens per question | 32k | 63k |
+| Time per question | 19 s | 33 s |
+
+Both get the numbers right about equally often. The server's lead is in behaviour: the file-only answers named illnesses and never said how to refresh stale data. The server's instructions cover both, and it gets there with a third of the tool calls. Tuning the tools after a first run changed little that stands out from run-to-run noise (15 questions, one run each). The one miss on the server's side: the `weekly_review` prompt still runs over its 250-word limit (311 words). Method, isolation, the before/after table and the limits are in [evals/README.md](evals/README.md).
+
 ## Privacy
 
 Personal use only. The MCP server runs locally and sends nothing anywhere itself (with auto-pull on, it only fetches from the data repo's own git remote); what Claude reads through it becomes part of that chat, like anything else you share with Claude. See the [privacy policy](https://eshkurti.github.io/google-health-claude/privacy).
