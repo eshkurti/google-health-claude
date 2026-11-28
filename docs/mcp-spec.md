@@ -1,7 +1,8 @@
 # MCP server: specification
 
 Status: implemented 2026-11-28 in 0.3.0 (approved the same day). The examples are
-pinned to the code by `tests/test_mcp_server.py`.
+pinned to the code by `tests/test_mcp_server.py`. Opt-in auto-pull (section 13) added
+2026-11-28, also in 0.3.0.
 Built against: MCP spec revision 2026-07-28, Python SDK `mcp` 2.3.0 (2 Oct 2026).
 
 ## 1. Purpose
@@ -9,7 +10,8 @@ Built against: MCP spec revision 2026-07-28, Python SDK `mcp` 2.3.0 (2 Oct 2026)
 A local, read-only [Model Context Protocol](https://modelcontextprotocol.io) server that lets
 Claude Desktop and Claude Code answer questions about my training, sleep and recovery from the
 tables `derive` writes. It runs on my machine over stdio, reads nothing but the derived CSV
-files (through the `query` layer), and never touches the network.
+files (through the `query` layer), and never touches the network, except for the opt-in
+`git pull` of section 13.
 
 The tools map to the questions I actually ask, not to tables:
 
@@ -25,7 +27,9 @@ The tools map to the questions I actually ask, not to tables:
 
 - Hosting: HTTP transport, authentication, multiple users. The design must not block it (see
   section 9), but nothing is built for it.
-- Any write: no tool changes a file, and notes are read, never written.
+- Any write: no tool changes a file, and notes are read, never written. The one exception
+  is opt-in auto-pull (section 13), which fast-forwards the data repo's clone to its remote
+  and never touches uncommitted changes.
 - Running `fetch`, `backfill` or `derive`, and reading raw API files.
 - Per-second heart rate (`exercise_points`, SQLite only) and GPS tracks. Per-km heart rate is
   available through splits.
@@ -50,6 +54,7 @@ Agreed in the design interview on 2026-11-28.
 | Default "today" | The latest day in the data | Deterministic, testable, and the same when hosted; every response states the date it is about. |
 | MCPB | No; documented config instead | Single user, personal data path, and MCPB's Python support is still settling. |
 | Detail switch | Only `include_splits` on `get_runs` | Splits are the one large, often unneeded block; everything else is compact already. |
+| Auto-pull (added later the same day) | Opt-in: before a tool reads the files, `git pull --ff-only` the data repo's clone, at most once per interval (default 30 minutes), never over uncommitted changes, never raising | Answers use the daily job's data without a manual `git pull`. It lives in the adapter (`mcp_server/autopull.py`), so `query` stays pure; it is off by default so the server still never touches the network unless asked. |
 
 ## 3. Architecture
 
@@ -60,6 +65,7 @@ Claude Desktop / Claude Code
 google_health_claude/mcp_server/      thin adapter: tool schemas, descriptions,
    server.py   build_server(data)     response shaping, error messages
    responses.py TypedDicts, pace text
+   autopull.py  opt-in git pull       (section 13; the only module that starts a process)
         │  imports only
         ▼
 google_health_claude/query/           pure, no mcp dependency
@@ -130,9 +136,14 @@ Pace text and seconds are presentation and belong in `mcp_server/responses.py`.
   "data_freshness": {
     "last_day": "2026-10-26",
     "complete_through": "2026-10-23",
-    "last_fetch_utc": "2026-10-26T04:10:00Z"
+    "last_fetch_utc": "2026-10-26T04:10:00Z",
+    "last_pull_utc": null,
+    "pull_status": "disabled"
   }
   ```
+
+  `last_pull_utc` and `pull_status` report auto-pull (section 13); `get_data_status` has the
+  same two fields at its top level.
 - Size: responses stay well below Claude Code's output limit (25,000 tokens by default
   according to its docs). `get_runs` returns at most 50 runs, or 10 with splits; `get_trend`
   returns at most 120 day rows.
@@ -658,19 +669,24 @@ safe when the server is hosted later.
 | Day exists but has no resting HR or HRV | `check_recovery` | Not an error: those signals are `null`, with a caveat naming the missing metrics. |
 | More than 120 day rows | `get_trend` | "This range has 140 days with data; group_by='day' returns at most 120. Use group_by='week', or narrow the range." The count is of days with data (the rows), not calendar days. |
 | Unknown metric, too many metrics, `weeks` or `limit` out of range | schema | Rejected by input validation (enum, `maxItems`, `ge`/`le`), as for a date that is not `YYYY-MM-DD`. |
+| Auto-pull: data repo has uncommitted changes | any tool, auto-pull on | Not an error: `pull_status: "skipped_dirty"`, caveat (section 13.3). |
+| Auto-pull: offline, timeout, not a git repo, not a fast-forward, git missing | any tool, auto-pull on | Not an error: `pull_status: "failed"`, caveat "Could not refresh the data (offline or git pull failed); answering from data fetched on 2026-10-26T04:10:00Z." (section 13.3). |
+| `GHC_AUTO_PULL` not `1`, `0` or empty; interval not a whole number of at least 1 minute | CLI start | Exit 2, stderr names the setting and the allowed values. |
 | Unexpected exception | any tool | SDK default: the model sees only "Error executing tool …" and the traceback goes to stderr. Tests make sure every case above is handled before it reaches this. |
 
 ## 8. Configuration
 
-The server takes two settings. A command-line flag wins over an environment variable.
+The server takes four settings. A command-line flag wins over an environment variable.
 
 | Setting | Flag | Environment variable | Required |
 |---|---|---|---|
 | Folder `derive` wrote | `--derived DIR` | `GHC_DERIVED_DIR` | yes |
 | `_meta.json` of the data folder | `--meta PATH` | `GHC_META_PATH` | no (without it `last_fetch_utc` is `null`) |
+| Auto-pull (section 13) | `--auto-pull` | `GHC_AUTO_PULL=1` (`0` or empty: off) | no (off by default) |
+| Minutes between pull attempts | `--pull-interval MIN` | `GHC_PULL_INTERVAL_MIN` | no (default 30, at least 1) |
 
-Entry point: `python -m google_health_claude mcp [--derived DIR] [--meta PATH]` (a new
-subcommand, pinned in `tests/test_cli_contract.py`). It logs to stderr only, at WARNING by
+Entry point: `python -m google_health_claude mcp [--derived DIR] [--meta PATH] [--auto-pull]
+[--pull-interval MIN]` (a new subcommand, pinned in `tests/test_cli_contract.py`). It logs to stderr only, at WARNING by
 default (`MCPServer(log_level="WARNING")`; the SDK's default, INFO, would also log the names of
 rejected arguments), and never logs data values or notes.
 
@@ -714,10 +730,13 @@ repo's `.mcp.json`. `--transport stdio` sits between the last `--env` and the na
 claude mcp add --scope user `
   --env GHC_DERIVED_DIR=C:\path\to\google-health-claude-data\derived `
   --env GHC_META_PATH=C:\path\to\google-health-claude-data\data\_meta.json `
+  --env GHC_AUTO_PULL=1 `
   --transport stdio google-health `
   -- C:\path\to\python.exe -m google_health_claude mcp
 claude mcp list        # google-health should show as connected
 ```
+
+`GHC_AUTO_PULL=1` is optional (section 13); leave it out to pull by hand.
 
 ### 8.4 Claude Desktop
 
@@ -732,7 +751,8 @@ below):
       "args": ["-m", "google_health_claude", "mcp"],
       "env": {
         "GHC_DERIVED_DIR": "C:\\path\\to\\google-health-claude-data\\derived",
-        "GHC_META_PATH": "C:\\path\\to\\google-health-claude-data\\data\\_meta.json"
+        "GHC_META_PATH": "C:\\path\\to\\google-health-claude-data\\data\\_meta.json",
+        "GHC_AUTO_PULL": "1"
       }
     }
   }
@@ -749,7 +769,7 @@ Windows notes:
   (Microsoft Store install: see below);
   `type "$env:AppData\Claude\logs\mcp*.log"` shows recent logs.
 - A `git pull` in the data repo while the server runs is fine: the next call reads the new
-  files.
+  files. With `GHC_AUTO_PULL` set to `1` the server does that pull itself (section 13).
 
 Microsoft Store install (checked 2026-11-28): the app keeps its data outside `%APPDATA%`, and
 `%APPDATA%\Claude` may not exist at all.
@@ -775,7 +795,9 @@ other people.
   so a later `run("streamable-http", ...)` with auth is a new entry point, not a rewrite.
 - No tool takes a file path, and no input reaches the file system (workout ids are only
   compared with rows already read).
-- No wall clock: "today" means the latest day in the data.
+- No wall clock for the data: "today" means the latest day in the data. Auto-pull uses the
+  clock only to space its attempts, and is off by default; a hosted server would leave it off
+  and update its data some other way.
 - Error messages contain no paths or cell values.
 - Every call is stateless (`HealthData` re-reads), and every tool is read-only.
 
@@ -936,3 +958,118 @@ The SDK behaviour this spec relies on was checked against `mcp` 2.3.0 during the
 The stdio client's environment (section 10.3) also differs: the child gets an allow-list of
 the parent's variables, not nothing. The example test (section 10.2) keeps code and spec in
 line from here on.
+
+## 13. Auto-pull (opt-in)
+
+Added 2026-11-28. The daily workflow commits new data to the data repo every morning (section
+8.1), but the server reads a local clone, so without this a `git pull` by hand was the only way
+to see it. With auto-pull on, the server refreshes that clone itself before answering.
+
+### 13.1 Behaviour
+
+- **Off by default.** On with `--auto-pull` or `GHC_AUTO_PULL=1`; the interval is
+  `--pull-interval MIN` or `GHC_PULL_INTERVAL_MIN` (default 30 minutes). Off, the server runs
+  no process and never touches the network, as before.
+- **Where:** `mcp_server/autopull.py`, in the adapter. `query` stays pure and unchanged, and
+  `tests/test_architecture.py` checks that only `mcp_server.autopull` imports `subprocess`.
+- **When:** at the start of every tool call (and so also `health://status`), before the call
+  reads a file, so an answer uses the data the pull brought. The prompt and `health://schema`
+  read no data and do not pull.
+- **At most once per interval:** if the last attempt (successful or not) is less than the
+  interval ago, nothing runs and `pull_status` is `not_due`. The first tool call after the
+  server starts always attempts a pull.
+- **One at a time:** the SDK runs tool functions in worker threads, so two calls can arrive
+  together. A lock covers the check and the pull: the second call waits for the first pull to
+  finish, then finds it `not_due`.
+- **An attempt**, each git command run with a 10-second timeout (the process is killed after
+  it), stdin closed, output captured (never on the server's stdout, which carries JSON-RPC),
+  and `GIT_TERMINAL_PROMPT=0` and `GCM_INTERACTIVE=never` so neither git nor Git Credential
+  Manager can ask for anything:
+  1. `git rev-parse --show-toplevel` in the derived folder finds the work tree that contains
+     it. A non-zero exit means it is not in a git repository: `failed`.
+  2. `git --no-optional-locks status --porcelain` in that work tree. Any output (a modified,
+     staged or untracked file, such as my `notes.csv` edits) means `skipped_dirty`: the pull
+     is skipped and my changes are left alone.
+  3. `git pull --ff-only`. Exit 0 is `ok` (also when there was nothing new); anything else
+     (offline, no credentials, not a fast-forward, no upstream) is `failed`.
+- **Never raises:** a timeout, a missing `git`, an unreadable folder or a non-zero exit all
+  become `failed` with a caveat, and the tool answers from the local files.
+- `last_pull_utc` is the time of this server's last successful pull, as
+  `YYYY-MM-DDTHH:MM:SSZ`, or `null` when there has been none since it started (or auto-pull is
+  off). It is kept in memory, so a restart forgets it.
+
+### 13.2 `pull_status`
+
+Every `data_freshness` block, and the top level of `get_data_status`, carries `last_pull_utc`
+and `pull_status`:
+
+| `pull_status` | Meaning | Caveat |
+|---|---|---|
+| `disabled` | Auto-pull is off. | none |
+| `not_due` | The last attempt is less than the interval ago; nothing ran. | the last attempt's caveat, repeated, if it was `skipped_dirty` or `failed` (the data is still not refreshed) |
+| `ok` | `git pull --ff-only` succeeded on this call. | none |
+| `skipped_dirty` | The work tree has uncommitted changes; no pull. | 13.3 |
+| `failed` | Any failure: offline, timeout, not a git repo, not a fast-forward, git missing. | 13.3 |
+
+### 13.3 Caveat texts
+
+Appended after the tool's own caveats. `<fetched>` is "data fetched on <last_fetch_utc>", or
+"the local files (last fetch time unknown)" when `last_fetch_utc` is `null`.
+
+- `skipped_dirty`: "Did not refresh the data: the data repo has uncommitted changes (such as
+  edits to notes.csv), so the server left it alone; answering from <fetched>. Tell the user to
+  commit or stash the changes and run git pull."
+- `failed`: "Could not refresh the data (<reason>); answering from <fetched>." with one of
+  these reasons:
+
+  | Cause | `<reason>` |
+  |---|---|
+  | `git pull` exits non-zero | `offline or git pull failed` |
+  | A git command exceeds 10 seconds | `git timed out after 10 seconds` |
+  | `git rev-parse` exits non-zero | `the data folder is not in a git repository` |
+  | `git status` exits non-zero | `git status failed` |
+  | `git` cannot be started (not installed, not on `PATH`) | `git could not be started` |
+  | The derived folder is not a readable folder | `the data folder cannot be read` (the tool then fails with the error of section 7 anyway) |
+
+  Example: "Could not refresh the data (offline or git pull failed); answering from data
+  fetched on 2026-10-26T04:10:00Z."
+
+Caveats and errors never contain a path or a data value. git's own output goes to the stderr
+log only: at WARNING when a command fails, at INFO when the pull succeeds (not shown at the
+default level). For uncommitted changes the log gives their count, never the file names.
+
+### 13.4 Limits
+
+- The tools keep `read_only_hint: true`: a pull only fast-forwards the clone to commits the
+  daily job already made. It never commits, pushes, merges or touches uncommitted changes.
+- A pull killed at the timeout is almost always still fetching (git changes the work tree only
+  after the download). If it is killed while updating files, git can leave
+  `.git/index.lock`; every later attempt then fails with a caveat until the lock is removed,
+  and git's message in the log says so.
+- Failures are not retried before the interval is over, so an offline laptop costs one
+  timeout per interval at most, not one per call.
+- The first call after Claude Desktop starts waits for the pull (at most about 10 seconds per
+  git command).
+- Credentials are whatever git already has (Git Credential Manager on Windows). If git would
+  have to ask, it fails instead, and the caveat says so.
+
+### 13.5 Tests
+
+`tests/test_autopull.py`, no network and no real remote:
+
+- With a fake runner at the subprocess boundary (the function that starts `git`): disabled,
+  not due, a clean pull (`ok`), a dirty tree (skipped, no pull), a timeout, a non-zero exit, not
+  a git repository, git missing, an unreadable folder, two calls inside the interval pull once
+  (also from two threads at once), a later call after the interval pulls again, and `not_due`
+  repeats the last caveat. The exact command lines, timeout and environment are checked.
+- With real git: a bare repository in `tmp_path` as the remote, a writer clone and the
+  server's clone. The writer pushes a new `notes.csv`; within the interval the server does not
+  pull, after it the next `check_recovery` returns the new note. Editing the server's clone
+  makes the next attempt `skipped_dirty`. git's configuration is isolated from the machine's.
+- The real runner kills a process that outlives its timeout (a sleeping Python child).
+
+`tests/test_mcp_server.py`: every tool's `data_freshness` (and `get_data_status`) carries the
+two fields; a failed or skipped pull adds its caveat after the tool's own; the examples above
+show `disabled`. `tests/test_cli_contract.py` pins `--auto-pull` and `--pull-interval`, and
+the CLI tests cover the environment variables, flags winning over them, and the exit 2 on a
+bad value.
