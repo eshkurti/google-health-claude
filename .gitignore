@@ -14,6 +14,11 @@ _meta.json
 # ...except the golden test data, which is invented (see tests/test_golden.py)
 !/tests/golden/raw/_meta.json
 !/tests/golden/raw/tcx/*/*.tcx.gz
+# ...and the eval dataset, also invented (see evals/dataset.py)
+!/evals/data/_meta.json
+
+# Eval transcripts hold session metadata besides the demo data; results/*.json are committed
+/evals/results/transcripts/
 
 # Derived tables and SQLite built by `derive` (health data)
 /derived/

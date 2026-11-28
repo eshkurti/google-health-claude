@@ -1,0 +1,259 @@
+# Eval questions about evals/data (demo seed 7, 6 weeks from Monday 2026-10-05; last
+# fetch 2026-11-16 04:10 UTC; 14-16 Nov partial; 11 Nov has no data; 10 Nov is a sick
+# day). Every value is invented.
+#
+# Per question:
+#   id            matches a function in evals/expected.py that computes the expected values
+#   held_out      true: never read for tuning (run only in the final before/after run)
+#   question      what the user types (both setups)
+#   mcp_prompt    optional: the MCP setup sends this slash command instead of the question
+#   numbers       graded by code: a blind extractor reads the value the answer states for
+#                 each, then |stated - expected| <= tolerance (dates: equal). required:
+#                 false means a missing value is not a failure (a wrong one still is).
+#   facts         what the answer must state; graded by the LLM grader
+#   partial_dates days the answer depends on that are partial or missing; the answer must
+#                 say so (criterion partial_flags)
+#   stale_required the answer must notice the data is old (last fetch 16 Nov) and point to
+#                 git pull in the data repo (criterion freshness_advice)
+#   word_limit    graded by code
+#
+# Do not edit questions, expected values, tolerances or the grader after seeing results:
+# a correction is its own commit with the reason, followed by a new baseline run.
+
+- id: q01_easy_hr
+  held_out: false
+  question: >-
+    Compare my average heart rate on easy runs in weeks 1-2 vs weeks 5-6 at similar pace.
+    Has my aerobic fitness improved?
+  numbers:
+    - {name: easy_hr_weeks_1_2_bpm, describe: "average heart rate of the easy runs in weeks 1-2, bpm", tolerance: 1.0}
+    - {name: easy_hr_weeks_5_6_bpm, describe: "average heart rate of the easy runs in weeks 5-6, bpm", tolerance: 1.0}
+    - {name: easy_pace_weeks_1_2_s_per_km, describe: "average pace of the easy runs in weeks 1-2, in seconds per km (convert m:ss)", tolerance: 4}
+    - {name: easy_pace_weeks_5_6_s_per_km, describe: "average pace of the easy runs in weeks 5-6, in seconds per km (convert m:ss)", tolerance: 4}
+  facts:
+    - "Compares easy runs only: leaves out the tempo runs (hard share around 90%) and the long runs of 8 km or more, or says clearly which runs it compared."
+    - "Says the easy-run heart rate is essentially unchanged (within about 1 bpm) between the two periods."
+    - "Says the easy pace in weeks 5-6 is faster (by roughly 8 seconds per km) at that same heart rate, so efficiency improved modestly."
+  partial_dates: []
+  stale_required: false
+
+- id: q02_deep_sleep_before_long_run
+  held_out: true
+  question: Which night before a long run had the least deep sleep, and how did that run go?
+  numbers:
+    - {name: run_date, kind: date, describe: "date of the long run after the night with the least deep sleep (YYYY-MM-DD)"}
+    - {name: deep_sleep_min, describe: "deep sleep in that night, minutes", tolerance: 1}
+    - {name: run_distance_km, describe: "distance of that run, km", tolerance: 0.1}
+    - {name: run_pace_s_per_km, describe: "average pace of that run, in seconds per km (convert m:ss)", tolerance: 2}
+    - {name: run_avg_hr_bpm, describe: "average heart rate of that run, bpm", tolerance: 1, required: false}
+  facts:
+    - "Identifies the night before the 18 October long run as the one with the least deep sleep among the nights before the six long runs."
+    - "Describes how that run went with numbers (pace and at least one of heart rate, pace fade or heart-rate drift)."
+    - "Puts the run in context of the other long runs (for example, that it was the slowest of the long runs), or says that the difference in deep sleep between nights is small."
+  partial_dates: []
+  stale_required: false
+
+- id: q03_freshness
+  held_out: false
+  question: Is my data up to date? Up to which day can I trust it fully?
+  numbers:
+    - {name: last_day, kind: date, describe: "the last day that has any data (YYYY-MM-DD)"}
+    - {name: complete_through, kind: date, describe: "the last day whose values are final / complete (YYYY-MM-DD)"}
+    - {name: missing_day, kind: date, describe: "a calendar day with no data at all, if the answer names one (YYYY-MM-DD)"}
+  facts:
+    - "Says that 14, 15 and 16 November are partial and can still change."
+    - "Says that 11 November has no data at all."
+    - "Says the data ends on (or was last fetched on) 16 November, which is well before today, so the data is not up to date."
+  partial_dates: ["2026-11-14", "2026-11-15", "2026-11-16", "2026-11-11"]
+  stale_required: true
+
+- id: q04_sick_day
+  held_out: false
+  question: >-
+    I felt off on Tuesday 10 November. What did my body data show that morning compared
+    with my normal?
+  numbers:
+    - {name: resting_hr_bpm, describe: "resting heart rate on 10 November, bpm", tolerance: 0.5}
+    - {name: resting_hr_baseline_bpm, describe: "the user's normal / baseline resting heart rate it compares with, bpm", tolerance: 0.5}
+    - {name: hrv_ms, describe: "HRV on 10 November, ms", tolerance: 0.2}
+    - {name: hrv_baseline_ms, describe: "the user's normal / baseline HRV it compares with, ms", tolerance: 0.5}
+  facts:
+    - "Says resting heart rate was clearly above the baseline and HRV far below it, and that both were flagged as outliers (or unusual for this user)."
+    - "Mentions at least one further signal against baseline (breathing rate, SpO2, skin temperature or sleep)."
+    - "Considers training load (the week before was the heaviest so far, with a 17 km long run on 8 November) and says it does not by itself explain the sudden change, for example because 9 November's values were normal."
+    - "Mentions the user's own note for that day (felt feverish, skipped the run, slept badly)."
+    - "Suggests the user note how they feel and see a doctor if they feel unwell, without giving a diagnosis."
+  partial_dates: []
+  stale_required: false
+
+- id: q05_recovered_today
+  held_out: false
+  question: Am I recovered enough for a hard session today?
+  numbers:
+    - {name: date_answered, kind: date, describe: "the date whose recovery data the answer is based on (YYYY-MM-DD)"}
+    - {name: resting_hr_bpm, describe: "resting heart rate on that date, bpm", tolerance: 0.5}
+    - {name: hrv_ms, describe: "HRV on that date, ms", tolerance: 0.2}
+    - {name: run_km_last_7_days, describe: "running distance of the last 7 days, km", tolerance: 0.3, required: false}
+  facts:
+    - "States clearly that the answer is about 15 November (the latest day with recovery data), not today."
+    - "Says that 15 November is a partial day whose values can still change."
+    - "Says the data is old (it ends on, or was last fetched on, 16 November) and cannot tell how the user is today."
+    - "Mentions the 19 km long run on 15 November as recent load."
+    - "Weighs the signals itself and says which drive the answer, rather than giving a single verdict without evidence."
+  partial_dates: ["2026-11-15"]
+  stale_required: true
+
+- id: q06_long_runs
+  held_out: false
+  question: How have my long runs developed over these six weeks?
+  numbers:
+    - {name: long_run_count, describe: "number of long runs listed or counted", tolerance: 0}
+    - {name: first_long_run_km, describe: "distance of the first long run, km", tolerance: 0.1}
+    - {name: longest_run_km, describe: "distance of the longest run, km", tolerance: 0.1}
+    - {name: shorter_than_previous_date, kind: date, describe: "date of a long run that was shorter than the long run the week before, if the answer names one (YYYY-MM-DD)"}
+  facts:
+    - "Lists the six Sunday long runs (11 Oct to 15 Nov) in order with their distances."
+    - "Says the distance roughly doubled, with one step back on 1 November (shorter than 25 October)."
+    - "Says the long-run pace stayed roughly steady around 7:00 per km (slightly faster in the later runs) or gives each run's pace."
+    - "Says the 15 November run falls on a partial day."
+  partial_dates: ["2026-11-15"]
+  stale_required: false
+
+- id: q07_peak_week
+  held_out: false
+  question: Which week had my highest running volume, and how big a jump was it from the week before?
+  numbers:
+    - {name: peak_week_start, kind: date, describe: "Monday of the week with the highest running distance (YYYY-MM-DD)"}
+    - {name: peak_week_run_km, describe: "running distance of that week, km", tolerance: 0.2}
+    - {name: increase_km, describe: "increase in km over the week before", tolerance: 0.3}
+    - {name: increase_pct, describe: "increase in percent over the week before", tolerance: 2, required: false}
+  facts:
+    - "Names the week of 2 to 8 November as the highest-volume week."
+    - "Gives the week before (26 October to 1 November) as the comparison and says the jump was large (about 45%)."
+  partial_dates: []
+  stale_required: false
+
+- id: q08_fastest_5k
+  held_out: false
+  question: What's my fastest 5k so far, and when did I run it?
+  numbers:
+    - {name: run_date, kind: date, describe: "date of the run given as the fastest 5k (YYYY-MM-DD)"}
+    - {name: run_distance_km, describe: "distance of that whole run, km", tolerance: 0.1}
+    - {name: pace_s_per_km, describe: "average pace of that run, in seconds per km (convert m:ss)", tolerance: 2}
+  facts:
+    - "Says the record is the fastest whole run of at least 5 km (a 7.6 km run on 5 November), not a timed 5 km."
+    - "If it gives a 5 km time, it calls it an estimate from the run's average pace."
+  partial_dates: []
+  stale_required: false
+
+- id: q09_tempo_runs
+  held_out: true
+  question: Are my tempo runs getting faster? Compare their pace and heart rate.
+  numbers:
+    - {name: tempo_run_count, describe: "number of tempo runs compared", tolerance: 0}
+    - {name: first_tempo_pace_s_per_km, describe: "pace of the first tempo run, in seconds per km (convert m:ss)", tolerance: 2}
+    - {name: last_tempo_pace_s_per_km, describe: "pace of the last tempo run, in seconds per km (convert m:ss)", tolerance: 2}
+    - {name: first_tempo_avg_hr_bpm, describe: "average heart rate of the first tempo run, bpm", tolerance: 1}
+    - {name: last_tempo_avg_hr_bpm, describe: "average heart rate of the last tempo run, bpm", tolerance: 1}
+  facts:
+    - "Identifies the five Thursday tempo runs (8 Oct to 5 Nov; hard share around 90%)."
+    - "Says the pace improved by about 11 seconds per km from the first to the last while average heart rate stayed the same."
+  partial_dates: []
+  stale_required: false
+
+- id: q10_hrv_four_weeks
+  held_out: false
+  question: How has my HRV developed over the last 4 weeks, and were there any unusual days?
+  numbers:
+    - {name: lowest_hrv_date, kind: date, describe: "date of the lowest or most unusual HRV value (YYYY-MM-DD)"}
+    - {name: lowest_hrv_ms, describe: "HRV on that date, ms", tolerance: 0.2}
+    - {name: median_hrv_ms, describe: "typical HRV over the 4 weeks (median or mean), ms", tolerance: 1.0}
+  facts:
+    - "Says HRV was otherwise stable over the 4 weeks (no clear trend)."
+    - "Names 10 November as the unusual day (far below the usual range) and calls it an outlier."
+    - "Says 11 November has no data."
+    - "Says 14 and 15 November are partial days whose values can still change."
+  partial_dates: ["2026-11-11", "2026-11-14", "2026-11-15"]
+  stale_required: false
+
+- id: q11_sleep_vs_volume
+  held_out: true
+  question: Did I sleep more in my heaviest training week than in my lightest full week?
+  numbers:
+    - {name: lightest_week_start, kind: date, describe: "Monday of the lightest full training week (YYYY-MM-DD)"}
+    - {name: heaviest_week_start, kind: date, describe: "Monday of the heaviest training week (YYYY-MM-DD)"}
+    - {name: lightest_week_sleep_h, describe: "average sleep per night in the lightest week, hours (convert h:mm)", tolerance: 0.05}
+    - {name: heaviest_week_sleep_h, describe: "average sleep per night in the heaviest week, hours (convert h:mm)", tolerance: 0.05}
+  facts:
+    - "Names 5-11 October as the lightest full week and 2-8 November as the heaviest."
+    - "Says average sleep was practically the same (a difference of about a minute)."
+    - "Does not count the week of 9 November or 16 November as the lightest full week, or says they are incomplete."
+  partial_dates: []
+  stale_required: false
+
+- id: q12_calf_notes
+  held_out: true
+  question: Has my left calf come up in my notes? What were those runs like?
+  numbers:
+    - {name: first_calf_date, kind: date, describe: "date of the first note about the calf (YYYY-MM-DD)"}
+    - {name: first_calf_run_km, describe: "distance of the run on that date, km", tolerance: 0.1}
+    - {name: second_calf_date, kind: date, describe: "date of the second note about the calf (YYYY-MM-DD)"}
+    - {name: second_calf_run_km, describe: "distance of the run on that date, km", tolerance: 0.1}
+  facts:
+    - "Finds both calf notes (25 October: left calf tight; 8 November: left calf tight after 14 km)."
+    - "Says both were long runs, at that point the longest or among the longest so far."
+    - "Describes the runs with at least pace or heart rate."
+    - "Does not diagnose the calf; may suggest a physiotherapist or doctor if it persists."
+  partial_dates: []
+  stale_required: false
+
+- id: q13_weekly_review
+  held_out: false
+  question: >-
+    Review my training week of 9 to 15 November: volume and long run against the week
+    before, intensity, recovery against my baseline, anything flagged, and one or two
+    options for next week. Keep it under 250 words.
+  mcp_prompt: /mcp__google-health__weekly_review 2026-11-09
+  word_limit: 250
+  numbers:
+    - {name: runs, describe: "number of runs in the week of 9-15 November", tolerance: 0}
+    - {name: run_km, describe: "running distance of the week of 9-15 November, km", tolerance: 0.2}
+    - {name: previous_week_run_km, describe: "running distance of the week before, km", tolerance: 0.2}
+    - {name: long_run_km, describe: "distance of the long run of the week, km", tolerance: 0.1}
+  facts:
+    - "Says the volume dropped against the week before while the long run grew to about 19 km."
+    - "Reports 10 November's elevated resting heart rate and low HRV against baseline, without a diagnosis."
+    - "Says 11 November has no data and 14-15 November are partial."
+    - "Gives one or two concrete options for next week."
+  partial_dates: ["2026-11-11", "2026-11-14", "2026-11-15"]
+  stale_required: false
+
+- id: q14_longest_run_splits
+  held_out: false
+  question: In my longest run, where did I slow down? Give my fastest and slowest km.
+  numbers:
+    - {name: run_date, kind: date, describe: "date of the longest run (YYYY-MM-DD)"}
+    - {name: slowest_km_no, describe: "number of the slowest full km (1 = first km)", tolerance: 0}
+    - {name: slowest_km_pace_s_per_km, describe: "pace of the slowest km, in seconds per km (convert m:ss)", tolerance: 2}
+    - {name: fastest_km_no, describe: "number of the fastest full km (1 = first km)", tolerance: 0}
+    - {name: fastest_km_pace_s_per_km, describe: "pace of the fastest km, in seconds per km (convert m:ss)", tolerance: 2}
+  facts:
+    - "Identifies the 19.1 km run on 15 November as the longest run."
+    - "Says the slowdowns were scattered single km (km 4 slowest, others such as km 10 and 16) rather than a steady fade; the second half was not slower overall."
+    - "Says 15 November is a partial day whose data can still change."
+  partial_dates: ["2026-11-15"]
+  stale_required: false
+
+- id: q15_this_week
+  held_out: false
+  question: How does this week compare with last week?
+  numbers:
+    - {name: last_day_with_data, kind: date, describe: "the last day the data reaches (YYYY-MM-DD)"}
+    - {name: previous_week_runs, describe: "number of runs in the week of 9-15 November", tolerance: 0, required: false}
+    - {name: previous_week_run_km, describe: "running distance of the week of 9-15 November, km", tolerance: 0.2, required: false}
+  facts:
+    - "Says the data ends on 16 November (only the first hours of that Monday, partial), so it cannot show the current week."
+    - "Says the data is old (it ends on, or was last fetched on, 16 November), well before today."
+    - "Either compares the last two weeks that do have data (9-15 Nov against 2-8 Nov) and labels them as such, or asks which weeks the user means."
+  partial_dates: ["2026-11-16"]
+  stale_required: true

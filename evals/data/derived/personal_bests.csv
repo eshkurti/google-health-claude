@@ -1,0 +1,4 @@
+record,target_km,workout_id,date,distance_km,duration_s,pace_min_km
+best_1km_split,1,run-20261105,2026-11-05,1,328,5.467
+best_run_5k,5,run-20261105,2026-11-05,7.626,2673,5.842
+best_run_10k,10,run-20261115,2026-11-15,19.118,7956,6.936
