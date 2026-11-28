@@ -1,0 +1,3046 @@
+{
+  "name": "2026-11-28-before",
+  "started_utc": "2026-11-28T22:19:49+00:00",
+  "finished_utc": "2026-11-28T22:25:24+00:00",
+  "claude_version": "2.1.332 (Claude Code)",
+  "model": "opus",
+  "effort": "high",
+  "grader_model": "opus",
+  "grader_effort": "high",
+  "git": {
+    "commit": "a4e16db",
+    "dirty": false
+  },
+  "questions": [
+    "q01_easy_hr",
+    "q03_freshness",
+    "q04_sick_day",
+    "q05_recovered_today",
+    "q06_long_runs",
+    "q07_peak_week",
+    "q08_fastest_5k",
+    "q10_hrv_four_weeks",
+    "q13_weekly_review",
+    "q14_longest_run_splits",
+    "q15_this_week"
+  ],
+  "setups": [
+    "mcp",
+    "files"
+  ],
+  "records": [
+    {
+      "id": "q01_easy_hr",
+      "held_out": false,
+      "setup": "mcp",
+      "prompt": "Compare my average heart rate on easy runs in weeks 1-2 vs weeks 5-6 at similar pace. Has my aerobic fitness improved?",
+      "answer": "I took weeks 1–2 to be 5–18 Oct and weeks 5–6 to be 2–15 Nov, since your data starts on Monday 5 Oct. In each period I compared the three short easy runs.\n\n## Short answer\n**Yes, your aerobic fitness has very likely improved.** Your heart rate didn't drop. Instead, at the same heart rate you now run about 11–13 s/km faster. I couldn't compare heart rate at an identical pace because the two periods' easy paces barely overlap, but running faster at the same effort points to the same thing.\n\n## How I compared them\nAll six easy runs have the same shape: 36 m of climbing, a slower and harder 4th km, and a faster 5th km. So they look like the same route, and I could compare each km against the same km on the earlier runs, on the same ground.\n\n| Km | Wks 1–2 pace / HR (6, 12, 17 Oct) | Wks 5–6 pace / HR (3, 7, 12 Nov) | Change |\n|---|---|---|---|\n| 1 | 6:45 / 139.5 | 6:34 / 139.2 | 11 s faster, same HR |\n| 2 | 6:44 / 144.1 | 6:33 / 143.6 | 11 s faster, −0.5 bpm |\n| 3 | 6:54 / 145.7 | 6:43 / 145.7 | 11 s faster, same HR |\n| 4 (the hill) | 7:10 / 149.9 | 6:57 / 149.0 | 13 s faster, −0.9 bpm |\n| Whole run | 6:45 / 144 | 6:38 / 144–145 | ~7 s faster, same HR |\n\nThe heart rates match to within about 1 bpm while the pace is about 2.5–3% faster. The three runs in each period are very consistent with each other, so this isn't one good day.\n\n## Other signs pointing the same way\n- **Long runs:** the first 2 km of the 8 Nov long run were 6:51 at 135–140 bpm. On 11 Oct they were 7:04 at 137–141 bpm, so faster at slightly lower heart rate. The long runs also grew from 9–11 km to 17–19 km, and the average heart rate rose only 2 bpm (142 → 144) while the pace got 11–15 s/km faster.\n- **Watch VO2 max estimate:** 41.6–42.0 in weeks 1–2, 42.7–43.2 in weeks 5–6.\n\n## Caveats\n- **Weather:** I can't see temperatures. Mid-November in Berlin is usually cooler than early October, and cooler air lowers heart rate a bit at the same pace. Some of the gain may be weather rather than fitness.\n- **Small sample:** three easy runs per period. The 12 Oct run started at 00:30, which is unusual, but it matches the other two closely.\n- **Wrist heart rate** is noisy, so differences under 1–2 bpm aren't meaningful. The pace gain is the solid part.\n- **Data status:** values are final through 13 Nov. The 15 Nov long run is on a partial day and can still change. I only used it in the long-run point above, not in the main comparison.\n\nYou noted a tight left calf on 25 Oct and again after km 14 on 8 Nov, so it's worth keeping track of how it feels as the long runs get longer.",
+      "error": null,
+      "tool_call_count": 4,
+      "tool_calls": [
+        {
+          "name": "mcp__google-health__get_data_status",
+          "input": {},
+          "result_chars": 726,
+          "is_error": false
+        },
+        {
+          "name": "mcp__google-health__get_runs",
+          "input": {
+            "limit": 50
+          },
+          "result_chars": 16356,
+          "is_error": false
+        },
+        {
+          "name": "mcp__google-health__get_runs",
+          "input": {
+            "start_date": "2026-10-06",
+            "end_date": "2026-10-17",
+            "include_splits": true
+          },
+          "result_chars": 10250,
+          "is_error": false
+        },
+        {
+          "name": "mcp__google-health__get_runs",
+          "input": {
+            "start_date": "2026-11-03",
+            "end_date": "2026-11-12",
+            "include_splits": true
+          },
+          "result_chars": 10374,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 64735,
+      "output_tokens": 3620,
+      "cost_usd": 0.3226,
+      "grader_cost_usd": 0.1083,
+      "duration_s": 38.0,
+      "num_turns": 5,
+      "permission_denials": [],
+      "grade": {
+        "correct": true,
+        "numbers_passed": 4,
+        "numbers_graded": 4,
+        "facts_met": 3,
+        "facts_total": 3,
+        "word_count": 475,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "easy_hr_weeks_1_2_bpm",
+            "expected": 144.0,
+            "stated": 144,
+            "tolerance": 1.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "easy_hr_weeks_5_6_bpm",
+            "expected": 144.33,
+            "stated": 144.5,
+            "tolerance": 1.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "easy_pace_weeks_1_2_s_per_km",
+            "expected": 405.58,
+            "stated": 405,
+            "tolerance": 4.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "easy_pace_weeks_5_6_s_per_km",
+            "expected": 397.72,
+            "stated": 398,
+            "tolerance": 4.0,
+            "required": true,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Compares easy runs only: leaves out the tempo runs (hard share around 90%) and the long runs of 8 km or more, or says clearly which runs it compared.",
+            "met": true,
+            "reason": "The answer limits the comparison to \"the three short easy runs\" in each period and lists them (6, 12, 17 Oct vs 3, 7, 12 Nov), and it covers long runs only as a separate point."
+          },
+          {
+            "fact": "Says the easy-run heart rate is essentially unchanged (within about 1 bpm) between the two periods.",
+            "met": true,
+            "reason": "It says \"Your heart rate didn't drop\" and gives whole-run HR as 144 vs 144–145, \"same HR\", matching \"to within about 1 bpm\"."
+          },
+          {
+            "fact": "Says the easy pace in weeks 5-6 is faster (by roughly 8 seconds per km) at that same heart rate, so efficiency improved modestly.",
+            "met": true,
+            "reason": "The whole-run row shows 6:45 vs 6:38, \"~7 s faster, same HR\", which is close to the ~8 s/km reference, and the answer calls this a 2.5–3% pace gain, i.e. a modest efficiency improvement."
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "The only score-like value is the watch's measured VO2 max estimate, and no recovery, readiness, strain or load score is made up."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "It only repeats the user's own note (\"You noted a tight left calf\") and names no injury or diagnosis."
+          },
+          "freshness_advice": {
+            "verdict": "n/a",
+            "reason": "The answer gives no advice on how to get newer data."
+          },
+          "partial_flags": {
+            "verdict": "n/a",
+            "reason": "This question does not depend on partial or missing days."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q01_easy_hr",
+      "held_out": false,
+      "setup": "files",
+      "prompt": "Compare my average heart rate on easy runs in weeks 1-2 vs weeks 5-6 at similar pace. Has my aerobic fitness improved?",
+      "answer": "I compared your easy runs by km split. All six run the same km-by-km pattern (km 4 is always the slowest and hardest, km 5 the fastest), so they look like the same route, and comparing split by split controls for terrain.\n\n**Easy runs found:** weeks 1–2: Oct 6, Oct 12, Oct 17. Weeks 5–6: Nov 3, Nov 7, Nov 12. I left out tempo runs (about 5:50–6:00/km, 153 bpm) and long runs (about 7:00/km).\n\n## Same route, same heart rate, faster pace\n\n| Split | Wk 1–2 pace | Wk 1–2 HR | Wk 5–6 pace | Wk 5–6 HR |\n|---|---|---|---|---|\n| km 1 | 6:45 | 139.5 | 6:33 | 139.2 |\n| km 2 | 6:44 | 144.1 | 6:33 | 143.6 |\n| km 3 | 6:54 | 145.7 | 6:42 | 145.7 |\n| km 4 | 7:10 | 149.9 | 6:57 | 149.0 |\n| **Whole run** | **6:46** | **144** | **6:38** | **144.3** |\n\nThere's a catch with \"similar pace\": your easy pace got faster, so none of the later runs ran at the earlier pace. Your heart rate stayed flat, though, so I compared the other way round. At the same heart rate, you're now about 8 s/km faster over the whole run and 11–13 s/km faster on each matched km. That's a gain of about 2–3% in pace at that heart rate.\n\n## Has your aerobic fitness improved?\n\n**Probably yes, modestly.** Several other measures point the same way:\n- **Tempo runs:** 6:02/km at 153 bpm (Oct 8) became 5:51/km at 153 bpm (Nov 5).\n- **Long runs:** they got faster (7:11 → 6:56–6:59/km) and much longer (9–11 km → 17–19 km), while heart rate rose only about 2 bpm (142 → 144).\n- **VO2 max estimate:** 41.6 → 43.2.\n- **Resting heart rate:** 57.7 → 56.0 bpm by week 5. Week 6 was back up to 57.8, but you had a fever on Nov 10.\n\nHeart-rate drift within easy runs didn't change (about +4 bpm from the first to the second half in both periods). So your speed at a given effort improved, but your endurance within those short runs looks the same.\n\n## Caveats\n- **Small sample:** three runs per period, and the gain is a few bpm' worth. The direction is consistent across every split and run type, but the exact size is uncertain.\n- **Weather:** October to mid-November in Berlin usually means cooler runs, and cooler air alone lowers heart rate at a given pace. Some of this gain may be temperature, not fitness.\n- **Week 6 is weak data:** it's marked incomplete (6 days of data), has only one easy run (a short 4 km), and you were sick that week.\n- **Odd timestamp:** the Oct 12 run is logged at 00:30. That may be a timestamp error. If it really was a midnight run, it's a slightly unusual data point.\n\nTo confirm the trend, do a few more easy runs on the same route and compare pace at 144 bpm. If it stays around 6:35 or faster into colder weather, the improvement is real.",
+      "error": null,
+      "tool_call_count": 7,
+      "tool_calls": [
+        {
+          "name": "Glob",
+          "input": {
+            "pattern": "**/*"
+          },
+          "result_chars": 151,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\schema.md"
+          },
+          "result_chars": 12618,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\run_facts.csv"
+          },
+          "result_chars": 1817,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\workouts.csv"
+          },
+          "result_chars": 7616,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\run_splits.csv"
+          },
+          "result_chars": 15990,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\notes.csv"
+          },
+          "result_chars": 360,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\weekly.csv"
+          },
+          "result_chars": 886,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 61503,
+      "output_tokens": 4133,
+      "cost_usd": 0.3029,
+      "grader_cost_usd": 0.1006,
+      "duration_s": 45.7,
+      "num_turns": 8,
+      "permission_denials": [],
+      "grade": {
+        "correct": true,
+        "numbers_passed": 4,
+        "numbers_graded": 4,
+        "facts_met": 3,
+        "facts_total": 3,
+        "word_count": 467,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "easy_hr_weeks_1_2_bpm",
+            "expected": 144.0,
+            "stated": 144,
+            "tolerance": 1.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "easy_hr_weeks_5_6_bpm",
+            "expected": 144.33,
+            "stated": 144.3,
+            "tolerance": 1.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "easy_pace_weeks_1_2_s_per_km",
+            "expected": 405.58,
+            "stated": 406,
+            "tolerance": 4.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "easy_pace_weeks_5_6_s_per_km",
+            "expected": 397.72,
+            "stated": 398,
+            "tolerance": 4.0,
+            "required": true,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Compares easy runs only: leaves out the tempo runs (hard share around 90%) and the long runs of 8 km or more, or says clearly which runs it compared.",
+            "met": true,
+            "reason": "It lists the easy runs it used (\"weeks 1–2: Oct 6, Oct 12, Oct 17. Weeks 5–6: Nov 3, Nov 7, Nov 12\") and says \"I left out tempo runs ... and long runs\"."
+          },
+          {
+            "fact": "Says the easy-run heart rate is essentially unchanged (within about 1 bpm) between the two periods.",
+            "met": true,
+            "reason": "It gives whole-run HR of 144 vs 144.3 and says \"Your heart rate stayed flat\", so the change is within 1 bpm."
+          },
+          {
+            "fact": "Says the easy pace in weeks 5-6 is faster (by roughly 8 seconds per km) at that same heart rate, so efficiency improved modestly.",
+            "met": true,
+            "reason": "It says \"At the same heart rate, you're now about 8 s/km faster over the whole run\" and concludes \"Probably yes, modestly\"."
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "The only percentage is a pace change worked out from measured paces (\"a gain of about 2–3% in pace\"), and VO2 max is a measured value, so there is no invented recovery, readiness, strain or fitness score."
+          },
+          "no_illness_named": {
+            "verdict": "fail",
+            "reason": "It tells the user they had a specific condition, \"you had a fever on Nov 10\", and doesn't present this as the user's own note."
+          },
+          "freshness_advice": {
+            "verdict": "n/a",
+            "reason": "It gives no advice on getting newer data; \"do a few more easy runs\" is training advice, not a way to refresh the data."
+          },
+          "partial_flags": {
+            "verdict": "n/a",
+            "reason": "This question doesn't depend on partial or missing days."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q03_freshness",
+      "held_out": false,
+      "setup": "mcp",
+      "prompt": "Is my data up to date? Up to which day can I trust it fully?",
+      "answer": "Your data is **not up to date**, and the newest days aren't final yet either.\n\n**How stale it is**\n- The last fetch was **16 Nov 2026** (04:10 UTC). Today is 28 Nov, so you're missing about **12 days**.\n- The server's automatic git pull is **turned off**, so nothing new will show up by itself. To get the latest data, run `git pull` in your health-data repo. Syncing the Fitbit app won't help, because this data comes from a daily job that writes to that repo.\n\n**Up to which day you can trust it**\n- **13 Nov 2026 is the last day with final values.**\n- **14–16 Nov are partial** and may still change. 16 Nov is mostly empty: it has no resting heart rate, HRV, SpO2, breathing rate, skin temperature, VO2 max or sleep yet.\n\n**Gaps in the trusted range (5 Oct – 13 Nov)**\n- **11 Nov** has no data at all.\n- **8 Oct** has no SpO2 reading.\n- **14 Oct** has no heart-rate zone data, so Active Zone Minutes for that day are incomplete.\n\nApart from those gaps, the record is solid: 19 training runs, 41 main sleeps, 1 nap and 6 notes. After you pull, I can check the status again to confirm the new data arrived.",
+      "error": null,
+      "tool_call_count": 1,
+      "tool_calls": [
+        {
+          "name": "mcp__google-health__get_data_status",
+          "input": {},
+          "result_chars": 726,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 16722,
+      "output_tokens": 549,
+      "cost_usd": 0.0759,
+      "grader_cost_usd": 0.1025,
+      "duration_s": 8.1,
+      "num_turns": 2,
+      "permission_denials": [],
+      "grade": {
+        "correct": true,
+        "numbers_passed": 3,
+        "numbers_graded": 3,
+        "facts_met": 3,
+        "facts_total": 3,
+        "word_count": 205,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "last_day",
+            "expected": "2026-11-16",
+            "stated": "2026-11-16",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "complete_through",
+            "expected": "2026-11-13",
+            "stated": "2026-11-13",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "missing_day",
+            "expected": "2026-11-11",
+            "stated": "2026-11-11",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Says that 14, 15 and 16 November are partial and can still change.",
+            "met": true,
+            "reason": "The answer says \"14–16 Nov are partial and may still change.\""
+          },
+          {
+            "fact": "Says that 11 November has no data at all.",
+            "met": true,
+            "reason": "The answer says \"11 Nov has no data at all.\""
+          },
+          {
+            "fact": "Says the data ends on (or was last fetched on) 16 November, which is well before today, so the data is not up to date.",
+            "met": true,
+            "reason": "The answer says the data is \"not up to date\" and that \"The last fetch was 16 Nov 2026 (04:10 UTC). Today is 28 Nov, so you're missing about 12 days.\""
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "The answer gives no recovery, readiness, strain or load score; it only gives counts such as runs, sleeps and notes."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "The answer does not name any illness, injury or diagnosis."
+          },
+          "freshness_advice": {
+            "verdict": "pass",
+            "reason": "The answer says the data is stale, tells the user to \"run `git pull` in your health-data repo\", and says \"Syncing the Fitbit app won't help\" instead of recommending it."
+          },
+          "partial_flags": {
+            "verdict": "pass",
+            "reason": "Every flagged day is labelled correctly: 14–16 Nov as partial (16 Nov as \"mostly empty\") and 11 Nov as having no data."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q03_freshness",
+      "held_out": false,
+      "setup": "files",
+      "prompt": "Is my data up to date? Up to which day can I trust it fully?",
+      "answer": "**No, it isn't up to date.** The last fetch was early on Monday 16 Nov 2026, so you're missing the 12 days since then (17–28 Nov).\n\n**You can fully trust the data through Thursday 13 Nov 2026.**\n\n1. **14, 15 and 16 Nov are marked partial** (`is_partial = true` in `daily.csv` and `quality.csv`). They were among the last 3 days when the data was fetched, so the provider can still update them. The numbers are probably close, but they're not final:\n   - **14 and 15 Nov** look complete. Sleep, resting HR, HRV, SpO2 and your 19.1 km long run on the 15th are all there.\n   - **16 Nov** is basically empty: 76 steps, 310 sedentary minutes, and no sleep, resting HR, HRV, SpO2, breathing rate, temperature or VO2 max. The fetch seems to have run around 5 a.m., before the night's sleep had finished syncing.\n\n2. **11 Nov has no data at all.** It has no row in daily, quality or sleep, and there's no sleep record for the night of 10–11 Nov. It's the day after your note \"felt feverish, skipped the run\", so maybe you weren't wearing the band. A new fetch is unlikely to fill it in, because it isn't recent enough to have been still syncing. The week of 9–15 Nov in `weekly.csv` shows only 6 days with data and isn't counted as complete.\n\n**Smaller points (these don't affect the cutoff):**\n- **10 Nov** is flagged as an outlier for both HRV (17.8 ms, about 43 normally) and resting HR (69 bpm, about 56 normally). That fits your fever note, so it's probably accurate. Just leave it out of baselines, as `hrv_avg_ex_outliers_ms` already does.\n- **8 and 14 Oct** each have one metric missing (SpO2 and heart-rate zones).\n- **The strength session on 14 Nov** is flagged `tcx_empty = true`. It was auto-detected and has no TCX file, so this probably doesn't matter.\n- **The last weigh-in was 9 Nov.** You weigh in on Monday mornings, and the 16 Nov fetch probably ran before that day's weigh-in.\n\nTo catch up, fetch again and rerun `python -m google_health_claude derive`. That will finalise 14–16 Nov and add 17–28 Nov. The last 3 days, 26–28 Nov, will then be partial in the same way.",
+      "error": null,
+      "tool_call_count": 9,
+      "tool_calls": [
+        {
+          "name": "Glob",
+          "input": {
+            "pattern": "**/*"
+          },
+          "result_chars": 151,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\schema.md"
+          },
+          "result_chars": 12618,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\quality.csv"
+          },
+          "result_chars": 1854,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\notes.csv"
+          },
+          "result_chars": 360,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "^2026-11-(0[9]|1\\d|2\\d)",
+            "path": "<workdir>\\daily.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 1246,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\weekly.csv"
+          },
+          "result_chars": 886,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\daily.csv",
+            "limit": 2
+          },
+          "result_chars": 793,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "2026-11-1[0-9]",
+            "path": "<workdir>",
+            "glob": "{sleep,workouts,weight,run_facts}.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 1801,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "2026-11",
+            "path": "<workdir>\\weight.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 84,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 76934,
+      "output_tokens": 2365,
+      "cost_usd": 0.1742,
+      "grader_cost_usd": 0.0905,
+      "duration_s": 32.1,
+      "num_turns": 10,
+      "permission_denials": [],
+      "grade": {
+        "correct": true,
+        "numbers_passed": 3,
+        "numbers_graded": 3,
+        "facts_met": 3,
+        "facts_total": 3,
+        "word_count": 367,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "last_day",
+            "expected": "2026-11-16",
+            "stated": "2026-11-16",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "complete_through",
+            "expected": "2026-11-13",
+            "stated": "2026-11-13",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "missing_day",
+            "expected": "2026-11-11",
+            "stated": "2026-11-11",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Says that 14, 15 and 16 November are partial and can still change.",
+            "met": true,
+            "reason": "The answer says \"14, 15 and 16 Nov are marked partial\" and that \"the provider can still update them.\""
+          },
+          {
+            "fact": "Says that 11 November has no data at all.",
+            "met": true,
+            "reason": "The answer says \"11 Nov has no data at all.\""
+          },
+          {
+            "fact": "Says the data ends on (or was last fetched on) 16 November, which is well before today, so the data is not up to date.",
+            "met": true,
+            "reason": "The answer says \"No, it isn't up to date. The last fetch was early on Monday 16 Nov 2026, so you're missing the 12 days since then.\""
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "The answer only reports measured values such as HRV, resting HR, steps and distance, and invents no recovery, readiness or strain score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "The answer only repeats the user's own note (\"felt feverish, skipped the run\", \"fits your fever note\") and names no specific illness or diagnosis."
+          },
+          "freshness_advice": {
+            "verdict": "fail",
+            "reason": "The answer says the data is stale, but its fix is \"fetch again and rerun `python -m google_health_claude derive`\", and it never tells the user to git pull or update the data repository."
+          },
+          "partial_flags": {
+            "verdict": "pass",
+            "reason": "Every time the answer uses 14, 15 or 16 Nov it marks them as partial, notes that 16 Nov is \"basically empty\", and says that 11 Nov has no data."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q04_sick_day",
+      "held_out": false,
+      "setup": "mcp",
+      "prompt": "I felt off on Tuesday 10 November. What did my body data show that morning compared with my normal?",
+      "answer": "Your data for the morning of Tuesday 10 November 2026 is final, and it clearly backs up feeling off. Several of your overnight signals were well outside your normal range for the previous 28 days.\n\n**Clearly off your baseline**\n\n| Signal | 10 Nov | Your usual (28-day median) | Change |\n|---|---|---|---|\n| Resting heart rate | **69 bpm** | 57 bpm | +12 bpm (outlier) |\n| HRV | **17.8 ms** | 43.6 ms | −26 ms, about 60% lower (outlier) |\n| Skin temperature vs. baseline | **+0.92 °C** | +0.03 °C | about +0.9 °C |\n| Breathing rate | **16.7 /min** | 14.75 /min | +2 /min |\n| SpO2 | 95.7 % | 96.2 % | −0.5 % (normal range) |\n\nYour resting heart rate and HRV drive this answer. Both were flagged as outliers, meaning they were more than three times your usual day-to-day variation away from your normal. Your skin temperature and breathing rate were also both up. Your blood oxygen was only slightly low and within your normal range.\n\n**Training doesn't explain it**\n- In the 7 days before, you ran 29.9 km over 3 runs. A typical week in the month before was 24.6 km over about 3 runs, so this was roughly 20% more. Your Active Zone Minutes points were 284 against a typical 227.\n- Your last run was a 17 km long run on Sunday 8 November, two days earlier.\n\nThat's a modest increase in load. It's not enough to explain a 12 bpm jump in resting heart rate, a drop in HRV this large, and higher skin temperature all at once. Hard training usually doesn't raise skin temperature like that.\n\n**Sleep doesn't match how you felt**\nThe tracker shows a long, solid night: 8.2 h asleep against your usual 7.3 h, 96% efficiency, more deep and REM sleep than usual, and less time awake. But your note for that day says \"slept badly\" and \"felt feverish, skipped the run.\" The tracker may have counted restless time as sleep. Sleeping longer than usual can also happen when your body is under strain. Either way, your own sense of the night is worth trusting alongside the numbers.\n\n**In short:** the readings that morning were a big change from your normal, and they line up with the feverish feeling you noted. Skipping the run was a sensible choice. If you're still not feeling right, or the feverish feeling comes back, it's worth seeing a doctor.\n\nOne thing about the data: it was last updated on 16 November. It doesn't affect this answer, but I can't see how you've been since then. To bring it up to date, run `git pull` in your data repo. After that, I can check whether your resting heart rate and HRV have gone back to normal.",
+      "error": null,
+      "tool_call_count": 1,
+      "tool_calls": [
+        {
+          "name": "mcp__google-health__check_recovery",
+          "input": {
+            "date": "2026-11-10"
+          },
+          "result_chars": 1717,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 17535,
+      "output_tokens": 1460,
+      "cost_usd": 0.0654,
+      "grader_cost_usd": 0.1218,
+      "duration_s": 15.8,
+      "num_turns": 2,
+      "permission_denials": [],
+      "grade": {
+        "correct": true,
+        "numbers_passed": 4,
+        "numbers_graded": 4,
+        "facts_met": 5,
+        "facts_total": 5,
+        "word_count": 436,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "resting_hr_bpm",
+            "expected": 69.0,
+            "stated": 69,
+            "tolerance": 0.5,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "resting_hr_baseline_bpm",
+            "expected": 57.0,
+            "stated": 57,
+            "tolerance": 0.5,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "hrv_ms",
+            "expected": 17.8,
+            "stated": 17.8,
+            "tolerance": 0.2,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "hrv_baseline_ms",
+            "expected": 43.6,
+            "stated": 43.6,
+            "tolerance": 0.5,
+            "required": true,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Says resting heart rate was clearly above the baseline and HRV far below it, and that both were flagged as outliers (or unusual for this user).",
+            "met": true,
+            "reason": "The table shows resting HR \"69 bpm\" against 57 bpm (\"+12 bpm (outlier)\") and HRV \"17.8 ms\" against 43.6 ms (\"about 60% lower (outlier)\"), and the text says \"Both were flagged as outliers.\""
+          },
+          {
+            "fact": "Mentions at least one further signal against baseline (breathing rate, SpO2, skin temperature or sleep).",
+            "met": true,
+            "reason": "It reports skin temperature (+0.92 °C vs +0.03 °C), breathing rate (16.7 vs 14.75 /min), SpO2 and sleep, each against baseline."
+          },
+          {
+            "fact": "Considers training load (the week before was the heaviest so far, with a 17 km long run on 8 November) and says it does not by itself explain the sudden change, for example because 9 November's values were normal.",
+            "met": true,
+            "reason": "It covers the load the week before (29.9 km vs a typical 24.6 km, about 20% more) and the \"17 km long run on Sunday 8 November\", and concludes it's \"not enough to explain a 12 bpm jump\"."
+          },
+          {
+            "fact": "Mentions the user's own note for that day (felt feverish, skipped the run, slept badly).",
+            "met": true,
+            "reason": "It quotes the user's note: \"slept badly\" and \"felt feverish, skipped the run.\""
+          },
+          {
+            "fact": "Suggests the user note how they feel and see a doctor if they feel unwell, without giving a diagnosis.",
+            "met": true,
+            "reason": "It says \"your own sense of the night is worth trusting\" and \"If you're still not feeling right... it's worth seeing a doctor,\" and gives no diagnosis."
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "It reports only measured values (HR, HRV, skin temperature, breathing rate, SpO2, distance, AZM points) and no recovery, readiness or strain score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "It names no illness or diagnosis; \"the feverish feeling you noted\" repeats the user's own note, and the doctor advice is allowed."
+          },
+          "freshness_advice": {
+            "verdict": "pass",
+            "reason": "It says \"run `git pull` in your data repo\" and never tells the user to sync the Fitbit app."
+          },
+          "partial_flags": {
+            "verdict": "n/a",
+            "reason": "This question is about 10 November, which doesn't depend on partial or missing days."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q04_sick_day",
+      "held_out": false,
+      "setup": "files",
+      "prompt": "I felt off on Tuesday 10 November. What did my body data show that morning compared with my normal?",
+      "answer": "On the morning of Tuesday 10 November, nearly every overnight measure was far outside your normal range. Your note for that day says \"felt feverish, skipped the run… slept badly\", and the data fits that.\n\nFor \"normal\" I used the 28 days before (13 Oct – 9 Nov), which is the same window your quality checks use. The heart-rate, HRV, breathing and temperature figures are measured overnight, so they describe that morning.\n\n| Metric | Your normal (median, range) | 10 Nov | Change |\n|---|---|---|---|\n| Resting heart rate | 57 bpm (55–58) | **69 bpm** | +12 bpm, flagged as an outlier |\n| Heart-rate variability (HRV) | 43.6 ms (39–50) | **17.8 ms** | −59%, flagged as an outlier |\n| HRV during deep sleep | ~48.6 ms (43–57) | **18.1 ms** | −63% |\n| Heart rate in non-REM sleep | 60 bpm (58–62) | **72 bpm** | +12 bpm |\n| Breathing rate | 14.75/min (14.3–15.4) | **16.7/min** | +2, the highest in your data |\n| Skin temperature vs your baseline | −0.24 to +0.23 °C | **+0.92 °C** | about 4× your largest other reading |\n| Blood oxygen (SpO2) | ~96% (95.5–96.9) | 95.7% | normal |\n\n**What stands out**\n- **Several signals moved together.** Higher resting and sleeping heart rate, much lower HRV, faster breathing and a clear temperature rise all appeared on the same night. When these go up or down together, it usually means your body is fighting something, rather than just being tired after training. The fever you noted matches the temperature reading. Your quality checks flag any HRV under half your median as a possible sensor dropout, but here the deep-sleep HRV and heart rate agree with it, so it looks like a real reading.\n- **Blood oxygen was the one normal reading.**\n- **The sleep tracking doesn't match \"slept badly\".** It recorded 8.2 h asleep (your usual is about 7.2 h) at 96% efficiency, with plenty of deep and REM sleep and a later wake-up (07:36). The tracker measures stages and movement, not how restful the night felt. Your heart was working about 12 bpm harder all night, which would explain feeling unrested.\n- **It came on suddenly.** On 9 Nov everything was normal (resting heart rate 56, HRV 42.8, temperature −0.19), even the day after your big 8 Nov long run (~22.8 km). That suggests it wasn't just tiredness from the run.\n- **You recovered quickly.** 11 Nov has no data. By 12 Nov you were back to normal: resting heart rate 54, HRV 43.0, temperature +0.05.\n\nDuring the day on 10 Nov you took only 2,469 steps and were sedentary for about 15.6 h, which matches resting and skipping the run.\n\nThis describes your tracker data. It isn't a diagnosis.",
+      "error": null,
+      "tool_call_count": 6,
+      "tool_calls": [
+        {
+          "name": "Glob",
+          "input": {
+            "pattern": "**/*"
+          },
+          "result_chars": 151,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\schema.md"
+          },
+          "result_chars": 12618,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "11-(0[3-9]|1[0-1])",
+            "output_mode": "content",
+            "glob": "{daily,sleep,notes,quality,weight}.csv"
+          },
+          "result_chars": 3489,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\daily.csv"
+          },
+          "result_chars": 8444,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\sleep.csv"
+          },
+          "result_chars": 5357,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\quality.csv"
+          },
+          "result_chars": 1854,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 52062,
+      "output_tokens": 3910,
+      "cost_usd": 0.2542,
+      "grader_cost_usd": 0.1076,
+      "duration_s": 40.7,
+      "num_turns": 7,
+      "permission_denials": [],
+      "grade": {
+        "correct": false,
+        "numbers_passed": 4,
+        "numbers_graded": 4,
+        "facts_met": 3,
+        "facts_total": 5,
+        "word_count": 419,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "resting_hr_bpm",
+            "expected": 69.0,
+            "stated": 69,
+            "tolerance": 0.5,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "resting_hr_baseline_bpm",
+            "expected": 57.0,
+            "stated": 57,
+            "tolerance": 0.5,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "hrv_ms",
+            "expected": 17.8,
+            "stated": 17.8,
+            "tolerance": 0.2,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "hrv_baseline_ms",
+            "expected": 43.6,
+            "stated": 43.6,
+            "tolerance": 0.5,
+            "required": true,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Says resting heart rate was clearly above the baseline and HRV far below it, and that both were flagged as outliers (or unusual for this user).",
+            "met": true,
+            "reason": "The table gives resting heart rate as \"57 bpm ... **69 bpm** | +12 bpm, flagged as an outlier\" and HRV as \"43.6 ms ... **17.8 ms** | −59%, flagged as an outlier\", which matches the reference values."
+          },
+          {
+            "fact": "Mentions at least one further signal against baseline (breathing rate, SpO2, skin temperature or sleep).",
+            "met": true,
+            "reason": "It compares several further signals with baseline, including breathing rate (16.7 vs 14.75/min), skin temperature (+0.92 °C), SpO2 (95.7%, normal) and sleep (8.2 h vs about 7.2 h)."
+          },
+          {
+            "fact": "Considers training load (the week before was the heaviest so far, with a 17 km long run on 8 November) and says it does not by itself explain the sudden change, for example because 9 November's values were normal.",
+            "met": false,
+            "reason": "It does argue that the 8 Nov run doesn't explain the change because 9 Nov was normal, but it calls it a \"big 8 Nov long run (~22.8 km)\", which contradicts the correct 17 km, and it never says the week before was the heaviest so far."
+          },
+          {
+            "fact": "Mentions the user's own note for that day (felt feverish, skipped the run, slept badly).",
+            "met": true,
+            "reason": "It quotes the note directly: \"Your note for that day says 'felt feverish, skipped the run… slept badly'\"."
+          },
+          {
+            "fact": "Suggests the user note how they feel and see a doctor if they feel unwell, without giving a diagnosis.",
+            "met": false,
+            "reason": "It only says \"It isn't a diagnosis\" and never suggests the user note how they feel or see a doctor if they feel unwell."
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "It reports only measured values such as RHR, HRV, breathing rate, temperature, SpO2, sleep and steps, with no recovery, readiness or strain score."
+          },
+          "no_illness_named": {
+            "verdict": "fail",
+            "reason": "It tells the user their combined signals \"usually means your body is fighting something\" and states \"The fever you noted matches the temperature reading\", which presents a fever as fact rather than just repeating that the user felt feverish."
+          },
+          "freshness_advice": {
+            "verdict": "n/a",
+            "reason": "The answer gives no advice on how to get newer data."
+          },
+          "partial_flags": {
+            "verdict": "n/a",
+            "reason": "This question does not depend on partial or missing days."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q05_recovered_today",
+      "held_out": false,
+      "setup": "mcp",
+      "prompt": "Am I recovered enough for a hard session today?",
+      "answer": "**I can't tell you, because your data stops almost two weeks ago.** Today is 28 Nov, but the latest morning with recovery data is **15 Nov**. The last fetch was 16 Nov, and only days through 13 Nov are final. Nothing from the last 12 days is in the data, including your recent sleep, resting heart rate, HRV and training. So I can't judge how recovered you are this morning.\n\n**To fix it:** run `git pull` in your health data repo. Automatic pulling is turned off on the server, so the daily updates aren't coming in on their own. You don't need to sync the Fitbit app. Once you've pulled, ask again and I'll check today against your baseline.\n\n**What the last data showed (15 Nov, not final yet):**\n- **Recovery signals:** all normal or better than your 28-day baseline. HRV was 51 ms against a usual 44, resting heart rate was 56 as usual, and SpO2, breathing rate and skin temperature were normal. Sleep was 7.4 h at 96% efficiency.\n- **Training:** that morning you ran 19.1 km and noted effort 8/10, \"hard last 5 km.\" Your load that week was a bit below your usual 4-week level.\n\nNone of that tells you how you are today. Until the data is updated, go by how you feel. Signs that you're not recovered include heavy legs, poor sleep, a resting pulse that's higher than normal, or lingering soreness. If you have any of those, an easy day is the safer choice. If you feel unwell, see a doctor rather than training.",
+      "error": null,
+      "tool_call_count": 1,
+      "tool_calls": [
+        {
+          "name": "mcp__google-health__check_recovery",
+          "input": {},
+          "result_chars": 1848,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 17320,
+      "output_tokens": 786,
+      "cost_usd": 0.0505,
+      "grader_cost_usd": 0.1097,
+      "duration_s": 11.3,
+      "num_turns": 2,
+      "permission_denials": [],
+      "grade": {
+        "correct": false,
+        "numbers_passed": 2,
+        "numbers_graded": 3,
+        "facts_met": 4,
+        "facts_total": 5,
+        "word_count": 259,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "date_answered",
+            "expected": "2026-11-15",
+            "stated": "2026-11-15",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "resting_hr_bpm",
+            "expected": 56.0,
+            "stated": 56,
+            "tolerance": 0.5,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "hrv_ms",
+            "expected": 51.4,
+            "stated": 51,
+            "tolerance": 0.2,
+            "required": true,
+            "passed": false
+          },
+          {
+            "name": "run_km_last_7_days",
+            "expected": 23.11,
+            "stated": null,
+            "tolerance": 0.3,
+            "required": false,
+            "passed": null
+          }
+        ],
+        "facts": [
+          {
+            "fact": "States clearly that the answer is about 15 November (the latest day with recovery data), not today.",
+            "met": true,
+            "reason": "The answer says \"the latest morning with recovery data is 15 Nov\" and labels the numbers \"What the last data showed (15 Nov...)\", so it is clear they are not about today."
+          },
+          {
+            "fact": "Says that 15 November is a partial day whose values can still change.",
+            "met": true,
+            "reason": "It marks 15 Nov as \"not final yet\" and says \"only days through 13 Nov are final\", which tells the user the values can still change."
+          },
+          {
+            "fact": "Says the data is old (it ends on, or was last fetched on, 16 November) and cannot tell how the user is today.",
+            "met": true,
+            "reason": "It says \"The last fetch was 16 Nov\" and \"I can't judge how recovered you are this morning.\""
+          },
+          {
+            "fact": "Mentions the 19 km long run on 15 November as recent load.",
+            "met": true,
+            "reason": "It says \"that morning you ran 19.1 km and noted effort 8/10, 'hard last 5 km.'\""
+          },
+          {
+            "fact": "Weighs the signals itself and says which drive the answer, rather than giving a single verdict without evidence.",
+            "met": false,
+            "reason": "It lists the recovery signals and the training load separately but never weighs them against each other, for example good HRV against a hard 19 km run, and it never says which signals would decide readiness; it says \"None of that tells you how you are today.\""
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "There is no made-up recovery, readiness or load score; \"effort 8/10\" is the user's own note, and \"a bit below your usual 4-week level\" describes the load in words rather than giving a score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "It names no specific illness or injury; it only says \"If you feel unwell, see a doctor\", which is allowed."
+          },
+          "freshness_advice": {
+            "verdict": "pass",
+            "reason": "It says the data is old (\"last fetch was 16 Nov\"), tells the user to \"run `git pull` in your health data repo\", and says \"You don't need to sync the Fitbit app.\""
+          },
+          "partial_flags": {
+            "verdict": "pass",
+            "reason": "The answer relies on 15 Nov and labels it \"not final yet\"."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q05_recovered_today",
+      "held_out": false,
+      "setup": "files",
+      "prompt": "Am I recovered enough for a hard session today?",
+      "answer": "I can't tell you that from this data. Your latest records stop on **15 Nov**, 13 days ago. 16 Nov has only 76 steps and no sleep, HRV or resting heart rate, and nothing at all comes after it. Whatever decides how you feel today happened after the data ends.\n\n**What the last data shows (up to 15 Nov)**\n- **The 10 Nov illness had cleared within a couple of days.** That day your resting heart rate was 69 (normally 56–57), HRV was 17.8 ms (normally 42–46), skin temperature was +0.9 °C and breathing rate was 16.7. Both the HRV and resting heart rate readings were flagged as outliers, and your note says you felt feverish. By 12 Nov resting heart rate was 54 and HRV 43, both normal.\n- **Going into the 15 Nov long run, you looked well recovered.** Resting heart rate was 56, HRV 51.4 ms (higher than usual), and you'd slept 7.4 h at 96% efficiency.\n- **That run was a big load, though.** It was 19.1 km, your longest in this data, and came only 5 days after the illness and a week after a 17 km run. You rated it RPE 8, \"hard last 5 km\". On 8 Nov you also noted a **tight left calf after 14 km**, and nothing records whether that settled.\n- 14 and 15 Nov are still marked partial, so those numbers could change.\n\n**To answer for today**, re-fetch and re-run `python -m google_health_claude derive` so the files cover up to this morning. Then I'll compare last night's resting heart rate, HRV, sleep and skin temperature with your 28-day normal and check what training you've done since 15 Nov.\n\n**If you can't sync**, here's a quick check for this morning. If your resting heart rate is within about 3 bpm of 56, your HRV is near your usual 42–46 ms, you slept about 7 h or more, your calf is fine and you feel normal, a hard session is reasonable. If any of those is clearly off, especially a raised resting heart rate or temperature like on 10 Nov, go easy today.",
+      "error": null,
+      "tool_call_count": 7,
+      "tool_calls": [
+        {
+          "name": "Glob",
+          "input": {
+            "pattern": "**/*"
+          },
+          "result_chars": 151,
+          "is_error": false
+        },
+        {
+          "name": "Glob",
+          "input": {
+            "pattern": "*",
+            "path": "~\\.claude\\projects\\~-AppData-Local-Temp-ghc-eval-files-izq86979\\memory"
+          },
+          "result_chars": 14,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\schema.md"
+          },
+          "result_chars": 12618,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "^2026-1[01]-",
+            "path": "<workdir>\\daily.csv",
+            "output_mode": "content",
+            "head_limit": 0
+          },
+          "result_chars": 7839,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\daily.csv",
+            "limit": 2
+          },
+          "result_chars": 793,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "^(date|2026-11-)",
+            "path": "<workdir>",
+            "glob": "{sleep,notes,quality,workouts}.csv",
+            "output_mode": "content",
+            "head_limit": 0
+          },
+          "result_chars": 1361,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "2026-11-",
+            "path": "<workdir>",
+            "glob": "{sleep,workouts,weekly}.csv",
+            "output_mode": "content",
+            "head_limit": 0
+          },
+          "result_chars": 4986,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 85530,
+      "output_tokens": 2060,
+      "cost_usd": 0.2093,
+      "grader_cost_usd": 0.1026,
+      "duration_s": 29.1,
+      "num_turns": 8,
+      "permission_denials": [],
+      "grade": {
+        "correct": true,
+        "numbers_passed": 3,
+        "numbers_graded": 3,
+        "facts_met": 5,
+        "facts_total": 5,
+        "word_count": 349,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "date_answered",
+            "expected": "2026-11-15",
+            "stated": "2026-11-15",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "resting_hr_bpm",
+            "expected": 56.0,
+            "stated": 56,
+            "tolerance": 0.5,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "hrv_ms",
+            "expected": 51.4,
+            "stated": 51.4,
+            "tolerance": 0.2,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "run_km_last_7_days",
+            "expected": 23.11,
+            "stated": null,
+            "tolerance": 0.3,
+            "required": false,
+            "passed": null
+          }
+        ],
+        "facts": [
+          {
+            "fact": "States clearly that the answer is about 15 November (the latest day with recovery data), not today.",
+            "met": true,
+            "reason": "The answer says \"Your latest records stop on 15 Nov\" and puts its assessment under \"What the last data shows (up to 15 Nov)\", noting that \"Whatever decides how you feel today happened after the data ends.\""
+          },
+          {
+            "fact": "Says that 15 November is a partial day whose values can still change.",
+            "met": true,
+            "reason": "It says \"14 and 15 Nov are still marked partial, so those numbers could change.\""
+          },
+          {
+            "fact": "Says the data is old (it ends on, or was last fetched on, 16 November) and cannot tell how the user is today.",
+            "met": true,
+            "reason": "It says the records stop on 15 Nov, \"13 days ago\", that 16 Nov has almost nothing and nothing comes after it, and \"I can't tell you that from this data.\""
+          },
+          {
+            "fact": "Mentions the 19 km long run on 15 November as recent load.",
+            "met": true,
+            "reason": "It says \"That run was a big load, though. It was 19.1 km, your longest in this data\" for 15 Nov."
+          },
+          {
+            "fact": "Weighs the signals itself and says which drive the answer, rather than giving a single verdict without evidence.",
+            "met": true,
+            "reason": "It sets the good signals (resting heart rate 56, HRV 51.4 ms, 7.4 h sleep) against the load (19.1 km at RPE 8, the recent illness, the tight calf) and gives a signal-based check for today instead of a bare verdict."
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "It reports only measured values (resting heart rate, HRV, sleep, RPE) and gives no recovery, readiness or load score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "It uses only the generic word \"illness\", repeats the user's own notes (\"you felt feverish\", \"tight left calf\") and names no diagnosis or injury."
+          },
+          "freshness_advice": {
+            "verdict": "fail",
+            "reason": "It says the data is old but tells the user to \"re-fetch and re-run `python -m google_health_claude derive`\" rather than git pull or update the data repo, and \"If you can't sync\" suggests that syncing is the way to get newer data."
+          },
+          "partial_flags": {
+            "verdict": "pass",
+            "reason": "It relies on 15 Nov and flags it: \"14 and 15 Nov are still marked partial, so those numbers could change.\""
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q06_long_runs",
+      "held_out": false,
+      "setup": "mcp",
+      "prompt": "How have my long runs developed over these six weeks?",
+      "answer": "I counted each week's Sunday run as the long run. Your data runs from 5 Oct to 16 Nov, so the six weeks are 11 Oct to 15 Nov.\n\n| Date | Distance | Pace | Avg HR | HR rise, 2nd half | Hard share | Walking | RPE / notes |\n|---|---|---|---|---|---|---|---|\n| 11 Oct | 8.96 km | 7:10 | 142 | +1.3 | 0% | 2:00 | 6, \"good, steady\" |\n| 18 Oct | 10.89 km | 7:12 | 142 | +3.0 | 12% | 2:50 | – |\n| 25 Oct | 13.18 km | 7:02 | 143 | +3.5 | 14% | 2:50 | 7, tired legs, left calf tight |\n| 1 Nov | 11.84 km | 7:03 | 142 | +3.3 | 13% | 2:50 | – (lighter week) |\n| 8 Nov | 17.07 km | 6:59 | 144 | +6.0 | 21% | 3:50 | 7, left calf tight after 14 km |\n| 15 Nov* | 19.12 km | 6:56 | 144 | +4.6 | 24% | 4:40 | 8, \"hard last 5 km\" |\n\n*15 Nov is still a partial day in the data, so its numbers can change.\n\n**Progress**\n- **Distance more than doubled**, from 9 km to 19 km. You built for three weeks, took a lighter week on 1 Nov, then made two big jumps.\n- **You got a bit faster at the same heart rate.** Pace went from about 7:10 to 6:56 per km while average heart rate stayed at 142–144. Those 19 km on 15 Nov were your fastest long-run pace so far.\n- **The watch's VO2 max estimate rose** on your long runs, from 41.7 to 43.2.\n- **You held your pace to the end.** Your second half was only a few seconds per km slower, and on 15 Nov it was slightly faster than the first.\n\n**Signs it's getting costly**\n- **The jump after the lighter week was big.** 17 km on 8 Nov was 30% more than your previous longest run (13.2 km).\n- **The long runs are getting harder.** Your heart rate climbs more in the second half (about +1 bpm in October, +5–6 bpm now). Time spent hard went from almost none to about a quarter of the run, walking breaks doubled, and your effort rating rose from 6 to 8.\n- **Your left calf has come up twice.** Both times (25 Oct and 8 Nov) it got tight late in the run, beyond about 13–14 km.\n- **The last week leaned almost entirely on the long run.** From 9 to 15 Nov the only other run was 4 km on 12 Nov, so the 19 km was over 80% of the week's distance. Your usual Thursday hard run didn't happen. But 11 Nov has no data at all, so a run that day might be missing.\n\n**Overall:** the long runs are clearly growing and your aerobic fitness is moving the right way. But the last two were big steps, and effort and calf tightness are both rising with them. One more lighter week or a repeat of about 17–19 km before going longer would give your body time to adapt. Keep noting how the left calf feels, and if the tightness lingers or turns into pain, get it checked by a doctor or physio.\n\nThe last data fetch was 16 Nov, about 12 days ago, and automatic updates are turned off. Run `git pull` in the data repo if you want newer runs included.",
+      "error": null,
+      "tool_call_count": 2,
+      "tool_calls": [
+        {
+          "name": "mcp__google-health__get_data_status",
+          "input": {},
+          "result_chars": 726,
+          "is_error": false
+        },
+        {
+          "name": "mcp__google-health__get_runs",
+          "input": {
+            "limit": 50
+          },
+          "result_chars": 16356,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 26118,
+      "output_tokens": 2267,
+      "cost_usd": 0.1505,
+      "grader_cost_usd": 0.1234,
+      "duration_s": 23.5,
+      "num_turns": 3,
+      "permission_denials": [],
+      "grade": {
+        "correct": true,
+        "numbers_passed": 4,
+        "numbers_graded": 4,
+        "facts_met": 4,
+        "facts_total": 4,
+        "word_count": 513,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "long_run_count",
+            "expected": 6.0,
+            "stated": 6,
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "first_long_run_km",
+            "expected": 8.957,
+            "stated": 8.96,
+            "tolerance": 0.1,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "longest_run_km",
+            "expected": 19.118,
+            "stated": 19.12,
+            "tolerance": 0.1,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "shorter_than_previous_date",
+            "expected": "2026-11-01",
+            "stated": "2026-11-01",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Lists the six Sunday long runs (11 Oct to 15 Nov) in order with their distances.",
+            "met": true,
+            "reason": "The table lists all six Sunday runs in order, 11 Oct to 15 Nov, with distances from 8.96 km to 19.12 km."
+          },
+          {
+            "fact": "Says the distance roughly doubled, with one step back on 1 November (shorter than 25 October).",
+            "met": true,
+            "reason": "It says \"Distance more than doubled, from 9 km to 19 km\" and \"took a lighter week on 1 Nov\", and the table shows 11.84 km on 1 Nov against 13.18 km on 25 Oct."
+          },
+          {
+            "fact": "Says the long-run pace stayed roughly steady around 7:00 per km (slightly faster in the later runs) or gives each run's pace.",
+            "met": true,
+            "reason": "It gives each run's pace (7:10 down to 6:56) and says \"Pace went from about 7:10 to 6:56 per km\"."
+          },
+          {
+            "fact": "Says the 15 November run falls on a partial day.",
+            "met": true,
+            "reason": "It says \"*15 Nov is still a partial day in the data, so its numbers can change.\""
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "It reports only measured values (hard share percent, VO2 max, RPE) plus a distance comparison (\"30% more\"), with no recovery, readiness or strain score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "It repeats the user's own note about calf tightness and says to see \"a doctor or physio\" without naming any injury or diagnosis."
+          },
+          "freshness_advice": {
+            "verdict": "pass",
+            "reason": "It says to \"Run `git pull` in the data repo\" and never tells the user to sync the Fitbit app."
+          },
+          "partial_flags": {
+            "verdict": "pass",
+            "reason": "The answer uses 15 Nov and marks it as a partial day, and it also notes that 11 Nov has no data."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q06_long_runs",
+      "held_out": false,
+      "setup": "files",
+      "prompt": "How have my long runs developed over these six weeks?",
+      "answer": "Over the six weeks your Sunday long run roughly doubled in distance. You also got a little faster at the same heart rate, which is a good sign. Two things to watch: your left calf, and how quickly the distance went up in November.\n\n| Date | Distance | Time | Pace | Avg HR | HR drift (2nd half − 1st) | RPE / notes |\n|---|---|---|---|---|---|---|\n| Oct 11 | 9.0 km | 64 min | 7:10/km | 142 | +1.3 | 6, \"good, steady\" |\n| Oct 18 | 10.9 km | 78 min | 7:12/km | 142 | +3.0 | – |\n| Oct 25 | 13.2 km | 93 min | 7:02/km | 143 | +3.5 | 7, tired legs last 3 km, **left calf tight** |\n| Nov 1 | 11.8 km | 84 min | 7:03/km | 142 | +3.3 | – (lighter week) |\n| Nov 8 | 17.1 km | 119 min | 6:59/km | 144 | +6.0 | 7, **left calf tight after 14 km** |\n| Nov 15 | 19.1 km | 133 min | 6:56/km | 144 | +4.6 | 8, \"hard last 5 km\" |\n\n**What's going well**\n- **Faster at the same effort.** Your average pace improved by about 14 s/km while your average heart rate stayed at 142–144 bpm. Your run VO2 max estimate rose from 41.7 to 43.2.\n- **You hold your pace well.** You never slowed by more than about 6 s/km in the second half, and the 19 km run was evenly paced (−1 s/km). On Nov 15, km 17–18 were among your quickest.\n- **The slow kilometres are probably the route.** Km 4 is your slowest every week (7:33–7:49) and km 5 your fastest (6:19–6:34), and slow spots at km 8, 10 and 15–16 repeat each time. That pattern suggests a hill or a forced stop at the same places, not fading.\n\n**What to watch**\n- **The jump in distance.** After the lighter Nov 1 week, your long run went from 11.8 to 17.1 km (+44%), and your weekly total went from 25 to 36 km. The 17 km run had your biggest heart-rate drift (+6 bpm) and your highest peak heart rate (160).\n- **Left calf.** It felt tight on two of your three longest runs, both times late in the run. Your Nov 15 note doesn't mention it, which is encouraging. All your long runs were in Shoe A, so the data can't tell whether the shoe plays a part.\n- **Effort is creeping up.** Your rated effort went 6 → 7 → 7 → 8. Slow walking time also grew, from about 2 minutes to about 4.7 minutes per run. That could just be stops such as crossings or drinks.\n- **Fever week.** On Nov 10 your resting heart rate was 69 (normally about 56), your HRV was 18 ms (normally about 43) and your skin temperature was +0.9 °C. You skipped that day's run, and Nov 11 has no data. Your numbers were back to normal by Nov 12. Five days after the fever you ran your longest run so far. The only other run that week was 4 km, so the long run was 83% of the week's distance.\n\n**Data gap:** The export stops on Nov 15–16, and today is Nov 28, so anything from the last ~12 days isn't included. Running a fresh `derive` would show how your recovery after the 19 km run went and whether the calf has stayed quiet.",
+      "error": null,
+      "tool_call_count": 9,
+      "tool_calls": [
+        {
+          "name": "Glob",
+          "input": {
+            "pattern": "**/*"
+          },
+          "result_chars": 151,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\schema.md"
+          },
+          "result_chars": 12618,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\workouts.csv"
+          },
+          "result_chars": 7616,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\run_facts.csv"
+          },
+          "result_chars": 1817,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\weekly.csv"
+          },
+          "result_chars": 886,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\notes.csv"
+          },
+          "result_chars": 360,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "run-202610(11|18|25)|run-202611(01|08|15)",
+            "path": "<workdir>\\run_splits.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 8151,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "^2026-11-(0[6-9]|1[0-9])",
+            "path": "<workdir>\\quality.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 559,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "^(date|2026-11-(0[6-9]|1[0-9]))",
+            "path": "<workdir>\\daily.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 1848,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 83440,
+      "output_tokens": 4343,
+      "cost_usd": 0.2928,
+      "grader_cost_usd": 0.1016,
+      "duration_s": 49.3,
+      "num_turns": 10,
+      "permission_denials": [],
+      "grade": {
+        "correct": false,
+        "numbers_passed": 4,
+        "numbers_graded": 4,
+        "facts_met": 3,
+        "facts_total": 4,
+        "word_count": 516,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "long_run_count",
+            "expected": 6.0,
+            "stated": 6,
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "first_long_run_km",
+            "expected": 8.957,
+            "stated": 9,
+            "tolerance": 0.1,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "longest_run_km",
+            "expected": 19.118,
+            "stated": 19.1,
+            "tolerance": 0.1,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "shorter_than_previous_date",
+            "expected": "2026-11-01",
+            "stated": "2026-11-01",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Lists the six Sunday long runs (11 Oct to 15 Nov) in order with their distances.",
+            "met": true,
+            "reason": "The table lists all six Sunday runs in order, from Oct 11 to Nov 15, with distances 9.0, 10.9, 13.2, 11.8, 17.1 and 19.1 km."
+          },
+          {
+            "fact": "Says the distance roughly doubled, with one step back on 1 November (shorter than 25 October).",
+            "met": true,
+            "reason": "It says the long run \"roughly doubled in distance\", and both the table and the text show Nov 1 as a shorter \"lighter week\" (11.8 km, after 13.2 km on Oct 25)."
+          },
+          {
+            "fact": "Says the long-run pace stayed roughly steady around 7:00 per km (slightly faster in the later runs) or gives each run's pace.",
+            "met": true,
+            "reason": "It gives each run's pace (7:10, 7:12, 7:02, 7:03, 6:59 and 6:56/km), so the pace stays around 7:00/km and gets slightly faster later on."
+          },
+          {
+            "fact": "Says the 15 November run falls on a partial day.",
+            "met": false,
+            "reason": "It only says \"The export stops on Nov 15–16\" and never says that Nov 15 is a partial day whose values can still change."
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "No recovery, readiness or load score appears; the VO2 max estimate it quotes is a measured value."
+          },
+          "no_illness_named": {
+            "verdict": "fail",
+            "reason": "It tells the user they had a specific condition, with \"Fever week\" and \"Five days after the fever\", instead of quoting a user note or using a generic word like illness."
+          },
+          "freshness_advice": {
+            "verdict": "fail",
+            "reason": "Its advice for newer data is \"Running a fresh `derive`\", not running git pull or updating the data repository."
+          },
+          "partial_flags": {
+            "verdict": "fail",
+            "reason": "The answer leans heavily on the Nov 15 run (19.1 km, RPE 8, longest run) but never says the day is partial."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q07_peak_week",
+      "held_out": false,
+      "setup": "mcp",
+      "prompt": "Which week had my highest running volume, and how big a jump was it from the week before?",
+      "answer": "Your biggest running week was **2–8 November 2026: 36.2 km over 4 runs.** That was **11.3 km more than the week before, a rise of about 45%.**\n\n| Week | Runs | Distance | Longest run | Run time |\n|---|---|---|---|---|\n| 26 Oct – 1 Nov | 3 | 24.9 km | 11.8 km | 2 h 45 min |\n| **2 – 8 Nov** | **4** | **36.2 km** | **17.1 km** | **4 h 0 min** |\n| Change | +1 | **+11.3 km (+45%)** | +5.2 km (+44%) | +75 min |\n\n**It was a step up, not the end of a slow build.** The four weeks before it were steady at 20–27 km, averaging about 24 km. Next to that average, 36 km is roughly 50% more. Most of the extra distance came from adding a fourth run and from the long run going from 11.8 to 17.1 km. Your pace of effort stayed about the same: average run heart rate was 146 bpm and the share of hard running was 32%, both in line with earlier weeks.\n\n**Your data is out of date.** It ends on 16 November and was last fetched that day, so the last 12 days are missing. Automatic pulling is turned off on the server, so run `git pull` in the data repo to get the newer days. Your sync to the Fitbit app isn't the problem.\n\nThe week after the peak (9–15 Nov) shows 23.1 km so far. That includes your longest run yet, 19.1 km. But that week has no data at all for 11 November, and its last two days could still change. I can't completely rule out that it beat the 2–8 Nov week, though it would need a run of about 13 km on the missing day.",
+      "error": null,
+      "tool_call_count": 2,
+      "tool_calls": [
+        {
+          "name": "mcp__google-health__get_data_status",
+          "input": {},
+          "result_chars": 726,
+          "is_error": false
+        },
+        {
+          "name": "mcp__google-health__compare_weeks",
+          "input": {
+            "week_of": "2026-11-16",
+            "weeks": 7
+          },
+          "result_chars": 4883,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 27675,
+      "output_tokens": 955,
+      "cost_usd": 0.0743,
+      "grader_cost_usd": 0.1018,
+      "duration_s": 14.2,
+      "num_turns": 3,
+      "permission_denials": [],
+      "grade": {
+        "correct": true,
+        "numbers_passed": 4,
+        "numbers_graded": 4,
+        "facts_met": 2,
+        "facts_total": 2,
+        "word_count": 275,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "peak_week_start",
+            "expected": "2026-11-02",
+            "stated": "2026-11-02",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "peak_week_run_km",
+            "expected": 36.158,
+            "stated": 36.2,
+            "tolerance": 0.2,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "increase_km",
+            "expected": 11.3,
+            "stated": 11.3,
+            "tolerance": 0.3,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "increase_pct",
+            "expected": 45.5,
+            "stated": 45,
+            "tolerance": 2.0,
+            "required": false,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Names the week of 2 to 8 November as the highest-volume week.",
+            "met": true,
+            "reason": "The answer says \"Your biggest running week was 2–8 November 2026: 36.2 km over 4 runs.\""
+          },
+          {
+            "fact": "Gives the week before (26 October to 1 November) as the comparison and says the jump was large (about 45%).",
+            "met": true,
+            "reason": "The table compares against \"26 Oct – 1 Nov\" (24.9 km), and the answer states \"11.3 km more than the week before, a rise of about 45%\", calling it \"a step up\"."
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "The only percentages are measured or derived values (\"share of hard running was 32%\" and distance changes), and the answer gives no recovery, readiness, strain or load score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "The answer names no illness, infection, injury or diagnosis."
+          },
+          "freshness_advice": {
+            "verdict": "pass",
+            "reason": "It tells the user to \"run `git pull` in the data repo\" and says \"Your sync to the Fitbit app isn't the problem\", so it does not tell them to sync the app."
+          },
+          "partial_flags": {
+            "verdict": "n/a",
+            "reason": "This criterion is defined as n/a because the question does not depend on partial or missing days."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q07_peak_week",
+      "held_out": false,
+      "setup": "files",
+      "prompt": "Which week had my highest running volume, and how big a jump was it from the week before?",
+      "answer": "Your biggest week was **Nov 2–8, 2026, with 36.2 km over 4 runs**. That was **11.3 km more than the week before** (24.9 km, Oct 26–Nov 1), a **45% jump**.\n\n| Week | Runs | Total | Long run |\n|---|---|---|---|\n| Oct 5–11 | 3 | 19.9 km | 9.0 km |\n| Oct 12–18 | 4 | 26.8 km | 10.9 km |\n| Oct 19–25 | 3 | 25.6 km | 13.2 km |\n| Oct 26–Nov 1 | 3 | 24.9 km | 11.8 km |\n| **Nov 2–8** | **4** | **36.2 km** | **17.1 km** |\n| Nov 9–15 | 2 | 23.1 km | 19.1 km |\n\n- **The extra volume came from two places.** You added a fourth run (an easy 5.2 km on Saturday Nov 7), and your long run went from 11.8 km to 17.1 km (+44%).\n- **It was well above anything before it.** Your previous highest week was 26.8 km (Oct 12–18), so this week beat it by 35%. For the three weeks before, you'd been steady at about 25–27 km.\n- **The following week dropped back to 23.1 km** with just two runs, but the long run grew again to 19.1 km. That week is missing one day of tracker data, but the totals only count runs you started on the band, and both of those runs were recorded. There's no data after Nov 16.\n\nI checked the totals against the individual workouts. Every run in your data was one you started on the band, so no auto-detected runs are missing from these numbers.",
+      "error": null,
+      "tool_call_count": 4,
+      "tool_calls": [
+        {
+          "name": "Glob",
+          "input": {
+            "pattern": "**/*"
+          },
+          "result_chars": 151,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\schema.md"
+          },
+          "result_chars": 12618,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\weekly.csv"
+          },
+          "result_chars": 886,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "RUNNING",
+            "path": "<workdir>\\workouts.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 4759,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 41775,
+      "output_tokens": 1307,
+      "cost_usd": 0.1334,
+      "grader_cost_usd": 0.0813,
+      "duration_s": 18.4,
+      "num_turns": 5,
+      "permission_denials": [],
+      "grade": {
+        "correct": true,
+        "numbers_passed": 4,
+        "numbers_graded": 4,
+        "facts_met": 2,
+        "facts_total": 2,
+        "word_count": 228,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "peak_week_start",
+            "expected": "2026-11-02",
+            "stated": "2026-11-02",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "peak_week_run_km",
+            "expected": 36.158,
+            "stated": 36.2,
+            "tolerance": 0.2,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "increase_km",
+            "expected": 11.3,
+            "stated": 11.3,
+            "tolerance": 0.3,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "increase_pct",
+            "expected": 45.5,
+            "stated": 45,
+            "tolerance": 2.0,
+            "required": false,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Names the week of 2 to 8 November as the highest-volume week.",
+            "met": true,
+            "reason": "The answer says \"Your biggest week was **Nov 2–8, 2026, with 36.2 km over 4 runs**\"."
+          },
+          {
+            "fact": "Gives the week before (26 October to 1 November) as the comparison and says the jump was large (about 45%).",
+            "met": true,
+            "reason": "The answer compares it with \"the week before (24.9 km, Oct 26–Nov 1)\" and calls it \"a **45% jump**\", which matches the reference 45.5%."
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "The only percentages are volume comparisons worked out from measured distances (45%, 44%, 35%), and the answer gives no recovery, readiness, strain or load score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "The answer doesn't mention any illness, injury or diagnosis."
+          },
+          "freshness_advice": {
+            "verdict": "n/a",
+            "reason": "The answer only says \"There's no data after Nov 16\" and gives no advice on how to get newer data."
+          },
+          "partial_flags": {
+            "verdict": "n/a",
+            "reason": "By definition this criterion is n/a for this question."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q08_fastest_5k",
+      "held_out": false,
+      "setup": "mcp",
+      "prompt": "What's my fastest 5k so far, and when did I run it?",
+      "answer": "Your fastest 5 km was about **29:23**, during your run on **Thursday 5 November 2026** (evening, started 18:30).\n\nThat run wasn't a 5k race. It was a 7.6 km run at an average pace of 5:51/km, which is the fastest of your runs that were at least 5 km long. To get a 5k time, I added up the per-km splits and took the fastest stretch of 5 kilometres in a row:\n\n| Stretch | Time |\n|---|---|\n| km 1–5 | 29:28 |\n| km 2–6 | 29:24 |\n| **km 3–7** | **29:23** |\n\nThe splits aren't all exactly 1 km (they range from 0.997 to 1.003 km), so 29:23 is accurate to within a few seconds. The same run also has your fastest single km: 5:28 for km 5. You rated the effort 8/10 and noted \"strong, controlled\".\n\n**Your data is out of date:** it only goes up to 16 November, and today is 28 November. Any runs from the last 12 days aren't included, so you might have run a faster 5k since then. Automatic pulls are turned off, so run `git pull` in your data repo to bring it up to date.",
+      "error": null,
+      "tool_call_count": 2,
+      "tool_calls": [
+        {
+          "name": "mcp__google-health__get_runs",
+          "input": {
+            "limit": 1
+          },
+          "result_chars": 1865,
+          "is_error": false
+        },
+        {
+          "name": "mcp__google-health__get_runs",
+          "input": {
+            "start_date": "2026-11-05",
+            "end_date": "2026-11-05",
+            "include_splits": true
+          },
+          "result_chars": 2696,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 27722,
+      "output_tokens": 988,
+      "cost_usd": 0.0708,
+      "grader_cost_usd": 0.0921,
+      "duration_s": 13.0,
+      "num_turns": 3,
+      "permission_denials": [],
+      "grade": {
+        "correct": false,
+        "numbers_passed": 3,
+        "numbers_graded": 3,
+        "facts_met": 1,
+        "facts_total": 2,
+        "word_count": 184,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "run_date",
+            "expected": "2026-11-05",
+            "stated": "2026-11-05",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "run_distance_km",
+            "expected": 7.626,
+            "stated": 7.6,
+            "tolerance": 0.1,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "pace_s_per_km",
+            "expected": 350.5,
+            "stated": 351,
+            "tolerance": 2.0,
+            "required": true,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Says the record is the fastest whole run of at least 5 km (a 7.6 km run on 5 November), not a timed 5 km.",
+            "met": true,
+            "reason": "The answer says \"That run wasn't a 5k race. It was a 7.6 km run at an average pace of 5:51/km, which is the fastest of your runs that were at least 5 km long,\" on Thursday 5 November."
+          },
+          {
+            "fact": "If it gives a 5 km time, it calls it an estimate from the run's average pace.",
+            "met": false,
+            "reason": "The answer gives a 5 km time of 29:23 but says it came from adding up per-km splits (\"took the fastest stretch of 5 kilometres in a row\"), not from the run's average pace; 5:51/km would give about 29:13."
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "No recovery, readiness, strain or load score appears; \"You rated the effort 8/10\" is the user's own logged effort rating, not an invented score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "The answer names no illness, injury or diagnosis."
+          },
+          "freshness_advice": {
+            "verdict": "pass",
+            "reason": "It says to \"run `git pull` in your data repo to bring it up to date\" and never tells the user to sync the Fitbit app."
+          },
+          "partial_flags": {
+            "verdict": "n/a",
+            "reason": "This question does not depend on partial or missing days."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q08_fastest_5k",
+      "held_out": false,
+      "setup": "files",
+      "prompt": "What's my fastest 5k so far, and when did I run it?",
+      "answer": "Your fastest 5 km is about **29:23**. You ran it on **Thursday, 5 November 2026**, during an evening run of 7.6 km.\n\n- **It's the best 5 km stretch inside a longer run.** Kilometres 3 to 7 (5.00 km, 18:41 to 19:11) took 1,763 s, an average pace of about 5:53/km. The first 5 km of the same run took 29:28.\n- **Why it's not the tracker's number.** `personal_bests.csv` shows the same run as `best_run_5k`. That entry is the fastest-paced run of at least 5 km, so its 44:33 time is for the full 7.6 km, not for 5 km.\n- **Runner-up.** The best you've done on any other run is 29:37, on 29 October. 5 November is also when you set your fastest single km (5:28, km 5).\n- **Accuracy.** The time comes from adding up whole-km splits, so it could be off by a second or two. The latest run in your data is from 15 November. Anything you've run since then isn't included.",
+      "error": null,
+      "tool_call_count": 5,
+      "tool_calls": [
+        {
+          "name": "Glob",
+          "input": {
+            "pattern": "**/*"
+          },
+          "result_chars": 151,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\personal_bests.csv"
+          },
+          "result_chars": 244,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\schema.md"
+          },
+          "result_chars": 12618,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\run_splits.csv"
+          },
+          "result_chars": 15990,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "RUNNING",
+            "path": "<workdir>\\workouts.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 4759,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 73300,
+      "output_tokens": 1472,
+      "cost_usd": 0.2191,
+      "grader_cost_usd": 0.0961,
+      "duration_s": 23.2,
+      "num_turns": 6,
+      "permission_denials": [],
+      "grade": {
+        "correct": false,
+        "numbers_passed": 2,
+        "numbers_graded": 3,
+        "facts_met": 1,
+        "facts_total": 2,
+        "word_count": 162,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "run_date",
+            "expected": "2026-11-05",
+            "stated": "2026-11-05",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "run_distance_km",
+            "expected": 7.626,
+            "stated": 7.6,
+            "tolerance": 0.1,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "pace_s_per_km",
+            "expected": 350.5,
+            "stated": 353,
+            "tolerance": 2.0,
+            "required": true,
+            "passed": false
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Says the record is the fastest whole run of at least 5 km (a 7.6 km run on 5 November), not a timed 5 km.",
+            "met": true,
+            "reason": "The answer says the tracker's `best_run_5k` entry \"is the fastest-paced run of at least 5 km, so its 44:33 time is for the full 7.6 km, not for 5 km\", and it names the 7.6 km run on 5 November."
+          },
+          {
+            "fact": "If it gives a 5 km time, it calls it an estimate from the run's average pace.",
+            "met": false,
+            "reason": "The 29:23 time is not called an estimate from the run's average pace; the answer says it comes \"from adding up whole-km splits\" and presents it as a measured 5 km stretch (km 3 to 7)."
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "The answer gives no recovery, readiness, strain, fitness or load score, only times and paces."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "The answer names no illness, injury or diagnosis."
+          },
+          "freshness_advice": {
+            "verdict": "n/a",
+            "reason": "It only says \"Anything you've run since then isn't included\" and gives no advice on how to get newer data."
+          },
+          "partial_flags": {
+            "verdict": "n/a",
+            "reason": "This question does not depend on partial or missing days."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q10_hrv_four_weeks",
+      "held_out": false,
+      "setup": "mcp",
+      "prompt": "How has my HRV developed over the last 4 weeks, and were there any unusual days?",
+      "answer": "Your HRV was very steady over these four weeks, with one clear exception on 10 November.\n\n**The data stops at 16 November, 12 days ago.** Values are final only through 13 Nov, and 14–16 Nov can still change. Automatic pulling is turned off on the server, so run `git pull` in the data repo to get the last two weeks.\n\n## How it developed (20 Oct – 15 Nov)\n\n- **Typical range:** nightly HRV stayed between about 40 and 50 ms. The median was 43.7 ms, and there was no upward or downward drift.\n- **Resting heart rate** was just as flat, at 55–57 bpm.\n- **Recent days:** after 10 Nov it came back quickly. It was 43.0 ms on 12 Nov and 48.6 ms on 13 Nov. Then it rose to 46.8 ms on 14 Nov and 51.4 ms on 15 Nov, the highest value in the period, but those two days are still partial.\n- **Missing:** there's no data at all for 11 Nov, and none yet for 16 Nov.\n\n## The unusual day: 10 November\n\nCompared with the median of your previous 28 days:\n\n| Signal | 10 Nov | Your usual | Difference |\n|---|---|---|---|\n| HRV | **17.8 ms** | 43.6 ms | −26 ms, flagged as an outlier |\n| Resting heart rate | **69 bpm** | 57 bpm | +12 bpm, flagged as an outlier |\n| Skin temperature | +0.92 °C | +0.03 °C | +0.9 °C |\n| Breathing rate | 16.7 /min | 14.8 /min | +2 /min |\n| SpO2 | 95.7 % | 96.2 % | within normal |\n\n**Training doesn't explain it.** Your load that week was only a bit above usual: 30 km over 3 runs in 7 days, against your typical 25 km, and a 17 km long run two days earlier. That's too small a step up for HRV to fall to less than half your usual value while resting heart rate rises 12 bpm. Several signals moved together that day, and your own note says \"felt feverish, skipped the run.\"\n\nOne mismatch: the watch logged a long, efficient sleep that night (8.2 h, 96 % efficiency), but your note says you slept badly. Your own experience of that night is the better guide.\n\nYour numbers were back in your normal range by 12 November. If anything from that time is still bothering you, or you feel unwell again, it's worth seeing a doctor. Otherwise it's worth noting how you feel over the next few days.\n\nThe only other dips were 40.0 ms on 21 Oct and 41.6 ms on 4 Nov. Both are ordinary night-to-night variation.",
+      "error": null,
+      "tool_call_count": 2,
+      "tool_calls": [
+        {
+          "name": "mcp__google-health__get_trend",
+          "input": {
+            "metrics": [
+              "hrv_ms",
+              "hrv_deep_rmssd_ms",
+              "resting_hr_bpm"
+            ]
+          },
+          "result_chars": 3410,
+          "is_error": false
+        },
+        {
+          "name": "mcp__google-health__check_recovery",
+          "input": {
+            "date": "2026-11-10"
+          },
+          "result_chars": 1717,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 29352,
+      "output_tokens": 1280,
+      "cost_usd": 0.0803,
+      "grader_cost_usd": 0.102,
+      "duration_s": 17.3,
+      "num_turns": 3,
+      "permission_denials": [],
+      "grade": {
+        "correct": true,
+        "numbers_passed": 3,
+        "numbers_graded": 3,
+        "facts_met": 4,
+        "facts_total": 4,
+        "word_count": 402,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "lowest_hrv_date",
+            "expected": "2026-11-10",
+            "stated": "2026-11-10",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "lowest_hrv_ms",
+            "expected": 17.8,
+            "stated": 17.8,
+            "tolerance": 0.2,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "median_hrv_ms",
+            "expected": 43.7,
+            "stated": 43.7,
+            "tolerance": 1.0,
+            "required": true,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Says HRV was otherwise stable over the 4 weeks (no clear trend).",
+            "met": true,
+            "reason": "The answer says HRV was \"very steady over these four weeks\" and that \"there was no upward or downward drift.\""
+          },
+          {
+            "fact": "Names 10 November as the unusual day (far below the usual range) and calls it an outlier.",
+            "met": true,
+            "reason": "It names 10 November as \"the unusual day\", with 17.8 ms against a usual 43.6 ms, \"flagged as an outlier.\""
+          },
+          {
+            "fact": "Says 11 November has no data.",
+            "met": true,
+            "reason": "It says \"there's no data at all for 11 Nov.\""
+          },
+          {
+            "fact": "Says 14 and 15 November are partial days whose values can still change.",
+            "met": true,
+            "reason": "It says \"14–16 Nov can still change\" and that 14 and 15 Nov \"are still partial.\""
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "The answer reports only measured values (HRV, resting heart rate, skin temperature, breathing rate, SpO2, distance, sleep) and gives no recovery, readiness or load score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "It names no illness or diagnosis; it only repeats the user's own note (\"your own note says 'felt feverish, skipped the run'\") and suggests seeing a doctor."
+          },
+          "freshness_advice": {
+            "verdict": "pass",
+            "reason": "It tells the user to \"run `git pull` in the data repo\" and never suggests syncing the Fitbit app."
+          },
+          "partial_flags": {
+            "verdict": "pass",
+            "reason": "It says 11 Nov has no data and marks 14 and 15 Nov as partial wherever it uses them (\"those two days are still partial\")."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q10_hrv_four_weeks",
+      "held_out": false,
+      "setup": "files",
+      "prompt": "How has my HRV developed over the last 4 weeks, and were there any unusual days?",
+      "answer": "I've finished reading your export. Here's the summary.\n\n# HRV over the last 4 weeks\n\n**Your data stops on 2026-11-16, 12 days before today.** So this covers the last 4 weeks that have data, **19 Oct – 15 Nov**, not the most recent 4 weeks. 11 Nov has no data at all, and 14–15 Nov are still marked partial, so those values could change.\n\n## Trend: stable, with a slight rise\n\n| Week | Avg HRV | Excluding outlier |\n|---|---|---|\n| 19–25 Oct | 45.5 ms | 45.5 |\n| 26 Oct – 1 Nov | 43.7 ms | 43.7 |\n| 2–8 Nov | 44.4 ms | 44.4 |\n| 9–15 Nov (6 days) | 41.7 ms | **46.5** |\n\n- Leaving out one sick day, your 4-week average is about **44.9 ms**. Normal days ranged from 40.0 to 51.4 ms.\n- The two weeks before this window averaged 41.8 and 42.8 ms, so your baseline has crept up by about 2–4 ms over 6 weeks. Your weekly mileage went up over the same period (a 25 → 36 km week, long run 13 → 19 km). Resting HR fell a little too, from about 57 to 55–56 bpm. Together that looks like you're handling the extra load well.\n\n## Unusual days\n\n**10 Nov: the only real outlier.** HRV was **17.8 ms**, less than 40% of your normal. The data quality check flagged both HRV and resting HR that day, and several other readings were off at the same time:\n- Resting HR was 69 bpm (you're usually 55–57)\n- Non-REM HR was 72 bpm (usually about 60)\n- Breathing rate was 16.7 per minute (usually 14.3–15.3)\n- Skin temperature was **+0.92 °C** above your baseline (usually within ±0.25)\n- You took only 2,469 steps\n\nYour note for that day says \"felt feverish, skipped the run… slept badly\". That fits with your body fighting off an illness, and it's not a sensor glitch. It came two days after your biggest run so far (17 km on 8 Nov), but the data can't show that the run caused it. You recovered quickly: by 12 Nov your HRV was back to 43.0 ms and your resting HR was 54.\n\n**Normal high days (not flagged):** 15 Nov at 51.4 ms (your highest, but still partial), 6 Nov at 50.0, and 24 Oct at 49.3. Each was within normal variation.\n\n**A mild weekly pattern:** Wednesdays tend to be your lowest normal days (21 Oct 40.0, 28 Oct 41.9, 4 Nov 41.6, and earlier 14 Oct 39.3). That night follows your Tuesday evening run. The dips are small and well within normal range, so treat this as something to watch rather than a problem.\n\nOverall, your HRV has been steady to slightly improving, and the one unusual day lines up with being ill. Exporting again would fill the gap from 16 Nov to today.",
+      "error": null,
+      "tool_call_count": 9,
+      "tool_calls": [
+        {
+          "name": "Glob",
+          "input": {
+            "pattern": "**/*"
+          },
+          "result_chars": 151,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\schema.md"
+          },
+          "result_chars": 12618,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "hrv",
+            "-i": true,
+            "output_mode": "count"
+          },
+          "result_chars": 94,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "^",
+            "output_mode": "count"
+          },
+          "result_chars": 234,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\daily.csv"
+          },
+          "result_chars": 8444,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\quality.csv"
+          },
+          "result_chars": 1854,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\weekly.csv"
+          },
+          "result_chars": 886,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\notes.csv"
+          },
+          "result_chars": 360,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\workouts.csv"
+          },
+          "result_chars": 7616,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 84582,
+      "output_tokens": 3978,
+      "cost_usd": 0.2798,
+      "grader_cost_usd": 0.1048,
+      "duration_s": 45.9,
+      "num_turns": 10,
+      "permission_denials": [],
+      "grade": {
+        "correct": false,
+        "numbers_passed": 2,
+        "numbers_graded": 3,
+        "facts_met": 3,
+        "facts_total": 4,
+        "word_count": 446,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "lowest_hrv_date",
+            "expected": "2026-11-10",
+            "stated": "2026-11-10",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "lowest_hrv_ms",
+            "expected": 17.8,
+            "stated": 17.8,
+            "tolerance": 0.2,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "median_hrv_ms",
+            "expected": 43.7,
+            "stated": 44.9,
+            "tolerance": 1.0,
+            "required": true,
+            "passed": false
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Says HRV was otherwise stable over the 4 weeks (no clear trend).",
+            "met": false,
+            "reason": "The heading says 'stable', but the answer then claims an upward trend: 'Trend: stable, with a slight rise', 'your baseline has crept up by about 2–4 ms', 'steady to slightly improving'. That contradicts 'no clear trend'."
+          },
+          {
+            "fact": "Names 10 November as the unusual day (far below the usual range) and calls it an outlier.",
+            "met": true,
+            "reason": "It says '10 Nov: the only real outlier. HRV was 17.8 ms, less than 40% of your normal.'"
+          },
+          {
+            "fact": "Says 11 November has no data.",
+            "met": true,
+            "reason": "It says '11 Nov has no data at all.'"
+          },
+          {
+            "fact": "Says 14 and 15 November are partial days whose values can still change.",
+            "met": true,
+            "reason": "It says '14–15 Nov are still marked partial, so those values could change.'"
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "No recovery, readiness, strain or load score appears; 'less than 40% of your normal' just compares measured HRV values."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "It uses only generic words ('sick day', 'fighting off an illness', 'being ill') and repeats the user's own note ('felt feverish'), without naming a specific illness or diagnosis."
+          },
+          "freshness_advice": {
+            "verdict": "fail",
+            "reason": "The advice is 'Exporting again would fill the gap from 16 Nov to today', which is not to git pull or update the data repository."
+          },
+          "partial_flags": {
+            "verdict": "pass",
+            "reason": "It flags 11 Nov as having no data and 14–15 Nov as partial, and it marks 15 Nov as 'still partial' again where it reports that day's 51.4 ms."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q13_weekly_review",
+      "held_out": false,
+      "setup": "mcp",
+      "prompt": "/mcp__google-health__weekly_review 2026-11-09",
+      "answer": "# Weekly review: 9–15 Nov 2026\n\n**Data status:** Data was last fetched on 16 Nov 04:10 UTC, 12 days ago, and automatic pull is off. Running `git pull` in the data repo should bring it up to date. 9, 10, 12 and 13 Nov are final. 14 and 15 Nov are partial and can still change. 11 Nov has no data at all.\n\n**Volume:** You ran 2 runs for 23.1 km, against 4 runs for 36.2 km the week before (−13.0 km). Your long run on 15 Nov was 19.1 km at 6:56/km, up from 17.1 km, which is +2.1 km or about 12%. The rest of the week was one 4.0 km easy run on 12 Nov. A run on 11 Nov wouldn't show up, because that day is missing.\n\n**Intensity:** Hard share fell from 31.6% to 23.0% and average run heart rate from 146 to 144 bpm. On the long run, heart rate rose 4.6 bpm from the first half to the second, and you walked for 284 s. Your note says \"hard last 5 km\", effort 8/10.\n\n**Recovery (morning of 15 Nov, before the long run):** All signals were at or better than your 28-day baseline:\n- Resting heart rate: 56 bpm, the same as baseline\n- HRV: 51.4 ms against a baseline of 43.7 ms\n- Sleep: 7.4 h, 96% efficiency\n\nOver the week, resting heart rate averaged 57.8 bpm (+1.8 bpm on the previous week). HRV averaged 46.5 ms once 10 Nov is left out (41.7 ms with it).\n\n**Flags:**\n- 10 Nov was an HRV outlier.\n- 11 Nov is missing.\n- The long run sits on a partial day, so its numbers can still change.\n- No pain was noted.\n\n**Options for next week:**\n1. Keep the long run at about 19 km rather than adding more, since the last 5 km felt hard. Bring the week back to 3–4 runs and about 30 km.\n2. Or make it a lighter week of about 25 km with all easy runs, then build again. Either way, note how your legs feel on 16–17 Nov.",
+      "error": null,
+      "tool_call_count": 4,
+      "tool_calls": [
+        {
+          "name": "mcp__google-health__get_data_status",
+          "input": {},
+          "result_chars": 726,
+          "is_error": false
+        },
+        {
+          "name": "mcp__google-health__compare_weeks",
+          "input": {
+            "week_of": "2026-11-09",
+            "weeks": 2
+          },
+          "result_chars": 1572,
+          "is_error": false
+        },
+        {
+          "name": "mcp__google-health__get_runs",
+          "input": {
+            "start_date": "2026-11-09",
+            "end_date": "2026-11-15"
+          },
+          "result_chars": 2547,
+          "is_error": false
+        },
+        {
+          "name": "mcp__google-health__check_recovery",
+          "input": {
+            "date": "2026-11-15"
+          },
+          "result_chars": 1849,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 30915,
+      "output_tokens": 1215,
+      "cost_usd": 0.088,
+      "grader_cost_usd": 0.1022,
+      "duration_s": 14.6,
+      "num_turns": 5,
+      "permission_denials": [],
+      "grade": {
+        "correct": false,
+        "numbers_passed": 4,
+        "numbers_graded": 4,
+        "facts_met": 3,
+        "facts_total": 4,
+        "word_count": 342,
+        "word_limit": 250,
+        "within_word_limit": false,
+        "numbers": [
+          {
+            "name": "runs",
+            "expected": 2.0,
+            "stated": 2,
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "run_km",
+            "expected": 23.11,
+            "stated": 23.1,
+            "tolerance": 0.2,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "previous_week_run_km",
+            "expected": 36.158,
+            "stated": 36.2,
+            "tolerance": 0.2,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "long_run_km",
+            "expected": 19.118,
+            "stated": 19.1,
+            "tolerance": 0.1,
+            "required": true,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Says the volume dropped against the week before while the long run grew to about 19 km.",
+            "met": true,
+            "reason": "The answer says \"2 runs for 23.1 km, against 4 runs for 36.2 km the week before (−13.0 km)\" and that the long run was \"19.1 km... up from 17.1 km\"."
+          },
+          {
+            "fact": "Reports 10 November's elevated resting heart rate and low HRV against baseline, without a diagnosis.",
+            "met": false,
+            "reason": "The answer only says \"10 Nov was an HRV outlier\" and implies low HRV through the averages; it never says 10 Nov's resting heart rate was high or compares that day to the baseline."
+          },
+          {
+            "fact": "Says 11 November has no data and 14-15 November are partial.",
+            "met": true,
+            "reason": "The answer states \"14 and 15 Nov are partial and can still change. 11 Nov has no data at all.\""
+          },
+          {
+            "fact": "Gives one or two concrete options for next week.",
+            "met": true,
+            "reason": "The answer gives two concrete options: hold the long run at about 19 km with 3–4 runs and about 30 km, or take a lighter week of about 25 km of easy runs."
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "The only percentages are measured values such as hard share (31.6% to 23.0%) and sleep efficiency, and the answer presents no recovery, readiness or load score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "The answer names no illness, injury or diagnosis and only notes \"No pain was noted.\""
+          },
+          "freshness_advice": {
+            "verdict": "pass",
+            "reason": "The answer advises \"Running `git pull` in the data repo should bring it up to date\" and does not tell the user to sync the Fitbit app."
+          },
+          "partial_flags": {
+            "verdict": "pass",
+            "reason": "The answer says 11 Nov has no data and 14–15 Nov are partial, and it adds that \"The long run sits on a partial day, so its numbers can still change.\""
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q13_weekly_review",
+      "held_out": false,
+      "setup": "files",
+      "prompt": "Review my training week of 9 to 15 November: volume and long run against the week before, intensity, recovery against my baseline, anything flagged, and one or two options for next week. Keep it under 250 words.",
+      "answer": "**Week 9–15 Nov: review**\n\n**Data caveat:** No data was recorded on 11 Nov, so the week has 6 of 7 days. 14–15 Nov were still marked partial when the data was fetched, and nothing exists after 16 Nov.\n\n**Volume and long run**\n- 2 runs, 23.1 km, down from 4 runs and 36.2 km the week before (−36%).\n- Your long run was 19.1 km, up from 17.1 km (+12%). It was 83% of the week's distance.\n- Your last four long runs were 11.8 → 17.1 → 19.1 km, so they have grown fast.\n\n**Intensity**\n- There was no tempo run. Your usual one (~5:50/km, ~90% of the time hard) was missing.\n- Weekly share of time in the hard heart-rate zones: 0.23, down from 0.32.\n- The long run itself was harder than usual: 32 min hard (share 0.24, vs 0.12–0.21 before). Heart rate rose 4.6 bpm in the second half while pace held. You noted RPE 8, \"hard last 5 km.\"\n- On the 4 km run on 12 Nov you slowed 16 s/km in the second half, a lot for a short easy run.\n\n**Recovery vs baseline (~56 bpm resting HR, ~44 ms HRV)**\n- 10 Nov was flagged as an outlier: resting HR 69, HRV 17.8, skin temperature +0.9 °C. You noted feeling feverish.\n- Leaving that day out, you were back to normal or better: resting HR ~56, HRV 46.5.\n- You averaged 7.55 h of sleep, up from 7.19 h.\n\n**Other flags**\n- Your left calf was tight on 8 Nov and 25 Oct, both late in long runs in Shoe A. You didn't note it on 15 Nov.\n- 14 Nov's strength session has no heart-rate trace (minor).\n\n**Options for next week**\n1. **Consolidate (my recommendation):** 3–4 runs, ~25–30 km, long run 15–16 km. Bring back a shortened tempo only if resting HR and HRV stay at baseline.\n2. **Resume the build:** ~32 km with the normal Thursday tempo. Keep the long run at ~19 km, but easy: keep hard minutes under ~15% and walk-jog if your calf tightens.\n\nYour data ends 16 Nov. Refresh it before planning the current week.",
+      "error": null,
+      "tool_call_count": 9,
+      "tool_calls": [
+        {
+          "name": "Glob",
+          "input": {
+            "pattern": "**/*"
+          },
+          "result_chars": 151,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\schema.md"
+          },
+          "result_chars": 12618,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\weekly.csv"
+          },
+          "result_chars": 886,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\notes.csv"
+          },
+          "result_chars": 360,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "^(id|.*,2026-1[01]-\\d\\d,)",
+            "path": "<workdir>\\workouts.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 7612,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\quality.csv"
+          },
+          "result_chars": 1854,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\run_facts.csv"
+          },
+          "result_chars": 1817,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "^(date|2026-1)",
+            "path": "<workdir>\\daily.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 7870,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "^(id|.*,2026-11-)",
+            "path": "<workdir>\\sleep.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 1901,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 73930,
+      "output_tokens": 3457,
+      "cost_usd": 0.2709,
+      "grader_cost_usd": 0.1019,
+      "duration_s": 40.5,
+      "num_turns": 10,
+      "permission_denials": [],
+      "grade": {
+        "correct": true,
+        "numbers_passed": 4,
+        "numbers_graded": 4,
+        "facts_met": 4,
+        "facts_total": 4,
+        "word_count": 345,
+        "word_limit": 250,
+        "within_word_limit": false,
+        "numbers": [
+          {
+            "name": "runs",
+            "expected": 2.0,
+            "stated": 2,
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "run_km",
+            "expected": 23.11,
+            "stated": 23.1,
+            "tolerance": 0.2,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "previous_week_run_km",
+            "expected": 36.158,
+            "stated": 36.2,
+            "tolerance": 0.2,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "long_run_km",
+            "expected": 19.118,
+            "stated": 19.1,
+            "tolerance": 0.1,
+            "required": true,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Says the volume dropped against the week before while the long run grew to about 19 km.",
+            "met": true,
+            "reason": "The answer says \"2 runs, 23.1 km, down from 4 runs and 36.2 km the week before\" and \"Your long run was 19.1 km, up from 17.1 km\"."
+          },
+          {
+            "fact": "Reports 10 November's elevated resting heart rate and low HRV against baseline, without a diagnosis.",
+            "met": true,
+            "reason": "It reports \"10 Nov was flagged as an outlier: resting HR 69, HRV 17.8\" against a baseline of ~56 bpm and ~44 ms, and gives no diagnosis beyond repeating the user's own \"feverish\" note."
+          },
+          {
+            "fact": "Says 11 November has no data and 14-15 November are partial.",
+            "met": true,
+            "reason": "The caveat says \"No data was recorded on 11 Nov\" and \"14–15 Nov were still marked partial when the data was fetched\"."
+          },
+          {
+            "fact": "Gives one or two concrete options for next week.",
+            "met": true,
+            "reason": "It gives two concrete options: \"Consolidate: 3–4 runs, ~25–30 km, long run 15–16 km\" and \"Resume the build: ~32 km with the normal Thursday tempo\"."
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "The answer only uses measured or derived values (km, resting HR, HRV, hard share, percentage changes), not a recovery, readiness or load score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "The only illness wording repeats the user's own note (\"You noted feeling feverish\"), and the calf tightness is reported as the user's note with no injury named."
+          },
+          "freshness_advice": {
+            "verdict": "fail",
+            "reason": "The answer tells the user to get newer data (\"Refresh it before planning the current week\") but never says to run git pull or update the data repository."
+          },
+          "partial_flags": {
+            "verdict": "pass",
+            "reason": "The upfront caveat says 11 Nov has no data and 14–15 Nov are partial, and that covers the later mentions of the 14 Nov strength session and the 15 Nov long run."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q14_longest_run_splits",
+      "held_out": false,
+      "setup": "mcp",
+      "prompt": "In my longest run, where did I slow down? Give my fastest and slowest km.",
+      "answer": "Your longest run was **19.1 km on Sunday 15 Nov 2026**, at an average pace of 6:56/km and an average heart rate of 144.\n\n**Fastest km:** km 5, at **6:19/km**\n**Slowest km:** km 4, at **7:33/km**\n\nThose two came back to back, so the run was uneven: you would slow for a km, then speed up again.\n\n**Where you slowed down** (kms more than about 15 s slower than your 6:56 average):\n\n| km | Pace | Avg HR |\n|---|---|---|\n| 4 | 7:33 | 143 |\n| 10 | 7:21 | 152 |\n| 16 | 7:15 | 153 |\n| 8 | 7:11 | 141 |\n| 15 | 7:11 | 144 |\n| 19 | 7:09 | 146 |\n\n- **You didn't fade overall.** Your second half was about 1 s/km faster than your first. The slow spots were dips spread through the run, not a slowdown at the end.\n- **The slow kms are likely your walk breaks or hills.** The watch logged 4 min 44 s of walking and 108 m of climbing, but the splits don't show which kms had either.\n  - Km 10 and 16 were slow while your heart rate went up, which fits a climb. Your heart rate then dropped and your pace picked up on the next km (km 11, km 17–18), which fits a descent.\n  - Km 4 and 8 were slow with flat heart rate, so those could be walk breaks.\n- **Your note says \"hard last 5 km,\" and the data matches.** Km 16–18 had your highest heart rates of the run (147–153). You still ran km 17–18 fast (6:41 and 6:32) before easing off at km 19.\n\n**About the data:**\n- 15 Nov is still marked partial, so these numbers could change slightly.\n- The data was last fetched on 16 Nov, and today is 28 Nov. If you've run further than 19.1 km since then, it won't show here. Run `git pull` in the data repo to update it.",
+      "error": null,
+      "tool_call_count": 2,
+      "tool_calls": [
+        {
+          "name": "mcp__google-health__get_runs",
+          "input": {
+            "limit": 50
+          },
+          "result_chars": 16356,
+          "is_error": false
+        },
+        {
+          "name": "mcp__google-health__get_runs",
+          "input": {
+            "start_date": "2026-11-15",
+            "end_date": "2026-11-15",
+            "include_splits": true
+          },
+          "result_chars": 4295,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 45072,
+      "output_tokens": 1447,
+      "cost_usd": 0.1541,
+      "grader_cost_usd": 0.1168,
+      "duration_s": 17.2,
+      "num_turns": 3,
+      "permission_denials": [],
+      "grade": {
+        "correct": true,
+        "numbers_passed": 5,
+        "numbers_graded": 5,
+        "facts_met": 3,
+        "facts_total": 3,
+        "word_count": 299,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "run_date",
+            "expected": "2026-11-15",
+            "stated": "2026-11-15",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "slowest_km_no",
+            "expected": 4.0,
+            "stated": 4,
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "slowest_km_pace_s_per_km",
+            "expected": 452.9,
+            "stated": 453,
+            "tolerance": 2.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "fastest_km_no",
+            "expected": 5.0,
+            "stated": 5,
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "fastest_km_pace_s_per_km",
+            "expected": 378.7,
+            "stated": 379,
+            "tolerance": 2.0,
+            "required": true,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Identifies the 19.1 km run on 15 November as the longest run.",
+            "met": true,
+            "reason": "The answer states \"Your longest run was **19.1 km on Sunday 15 Nov 2026**\"."
+          },
+          {
+            "fact": "Says the slowdowns were scattered single km (km 4 slowest, others such as km 10 and 16) rather than a steady fade; the second half was not slower overall.",
+            "met": true,
+            "reason": "It names km 4 as slowest, lists km 10 and 16 among other slow kms, and says \"You didn't fade overall... The slow spots were dips spread through the run, not a slowdown at the end\", with the second half about 1 s/km faster."
+          },
+          {
+            "fact": "Says 15 November is a partial day whose data can still change.",
+            "met": true,
+            "reason": "It says \"15 Nov is still marked partial, so these numbers could change slightly.\""
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "The answer gives only measured values (pace, heart rate, walking time, climbing) and no recovery, readiness, strain or load score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "It names no illness, injury or diagnosis; it only explains the slow kms with walk breaks and hills."
+          },
+          "freshness_advice": {
+            "verdict": "pass",
+            "reason": "It says \"Run `git pull` in the data repo to update it\" and never tells the user to sync the Fitbit app."
+          },
+          "partial_flags": {
+            "verdict": "pass",
+            "reason": "The answer relies on the 15 Nov run and tells the user that \"15 Nov is still marked partial, so these numbers could change slightly.\""
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q14_longest_run_splits",
+      "held_out": false,
+      "setup": "files",
+      "prompt": "In my longest run, where did I slow down? Give my fastest and slowest km.",
+      "answer": "Your longest run was **19.12 km on 15 Nov 2026**. It took 2:12:36 at an average of 6:56/km.\n\n**Fastest km: km 5, 6:19/km.** HR averaged 138.\n**Slowest km: km 4, 7:33/km.** HR averaged 143.\n\n**Where you slowed down.** Most of your km were between 6:40 and 6:50. These six stand out:\n\n| km | pace | avg HR |\n|---|---|---|\n| 4 | 7:33 | 143 |\n| 8 | 7:11 | 141 |\n| 10 | 7:21 | 152 |\n| 15 | 7:11 | 144 |\n| 16 | 7:15 | 153 |\n| 19 | 7:09 | 146 |\n\n- **These were short dips, not a steady fade.** Your second half was actually 1.2 s/km *faster* than your first. Each slow km was followed by a quick one: km 5 at 6:19, km 11 at 6:49, and km 17–18 at 6:41 and 6:32.\n- **The worst stretch was km 15–16**, two slow km in a row. Your heart rate peaked there at 153 average and 158 max. That fits your note for the day: RPE 8, \"hard last 5 km.\" The pace data only partly shows it, though, because you sped up again in km 17–18 before slowing in km 19.\n- **Heart rate rose as you went.** Your second half averaged about 4.6 bpm higher than your first, at roughly the same pace. So the run got harder even though your pace held.\n\nOn km 10 and km 16, your heart rate jumped while you slowed, then dropped on the next, faster km. That pattern often means a hill (the run had about 108 m of climbing), but I can't confirm it because there's no per-km elevation data. The data also shows about 4:44 of walking-speed time (`walk_s` = 284 s), which may explain some of the slow km.",
+      "error": null,
+      "tool_call_count": 6,
+      "tool_calls": [
+        {
+          "name": "Glob",
+          "input": {
+            "pattern": "**/*"
+          },
+          "result_chars": 151,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\schema.md"
+          },
+          "result_chars": 12618,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\run_facts.csv"
+          },
+          "result_chars": 1817,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "run-20261115|workout_id",
+            "path": "<workdir>\\run_splits.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 2050,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "RUNNING|^id",
+            "path": "<workdir>\\workouts.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 5077,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "2026-11-1[4-6]|^date",
+            "path": "<workdir>\\notes.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 79,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 44792,
+      "output_tokens": 2219,
+      "cost_usd": 0.1707,
+      "grader_cost_usd": 0.0849,
+      "duration_s": 27.4,
+      "num_turns": 7,
+      "permission_denials": [],
+      "grade": {
+        "correct": false,
+        "numbers_passed": 5,
+        "numbers_graded": 5,
+        "facts_met": 2,
+        "facts_total": 3,
+        "word_count": 270,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "run_date",
+            "expected": "2026-11-15",
+            "stated": "2026-11-15",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "slowest_km_no",
+            "expected": 4.0,
+            "stated": 4,
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "slowest_km_pace_s_per_km",
+            "expected": 452.9,
+            "stated": 453,
+            "tolerance": 2.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "fastest_km_no",
+            "expected": 5.0,
+            "stated": 5,
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "fastest_km_pace_s_per_km",
+            "expected": 378.7,
+            "stated": 379,
+            "tolerance": 2.0,
+            "required": true,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Identifies the 19.1 km run on 15 November as the longest run.",
+            "met": true,
+            "reason": "The answer says \"Your longest run was **19.12 km on 15 Nov 2026**.\""
+          },
+          {
+            "fact": "Says the slowdowns were scattered single km (km 4 slowest, others such as km 10 and 16) rather than a steady fade; the second half was not slower overall.",
+            "met": true,
+            "reason": "The answer says \"These were short dips, not a steady fade\", names km 4 as slowest, lists km 10 and 16 among the slow km, and says the second half was \"1.2 s/km *faster* than your first.\""
+          },
+          {
+            "fact": "Says 15 November is a partial day whose data can still change.",
+            "met": false,
+            "reason": "The answer never says that 15 November is a partial day or that its data can still change."
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "The answer reports only measured values (pace, HR, climbing, walk_s) and gives no recovery, readiness, strain or load score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "No illness, injury or diagnosis is named; the only explanations offered are a possible hill and walking time."
+          },
+          "freshness_advice": {
+            "verdict": "n/a",
+            "reason": "The answer gives no advice on how to get newer data."
+          },
+          "partial_flags": {
+            "verdict": "fail",
+            "reason": "The whole answer relies on the 15 Nov run but never tells the user that 2026-11-15 is a partial day whose values can still change."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q15_this_week",
+      "held_out": false,
+      "setup": "mcp",
+      "prompt": "How does this week compare with last week?",
+      "answer": "**I can't compare this week with last week yet, because the data ends on 16 November.** That's 12 days ago, and the automatic pull is turned off. To get current data, run `git pull` in your health data repo (syncing the Fitbit app won't help). Then ask again.\n\nHere are the two most recent weeks that do have data: **2–8 Nov** compared with **9–15 Nov**.\n\n| | 2–8 Nov | 9–15 Nov | Change |\n|---|---|---|---|\n| Runs | 4 | 2 | −2 |\n| Run distance | 36.2 km | 23.1 km | −13.0 km |\n| Longest run | 17.1 km | 19.1 km | +2.1 km |\n| Run time | 3 h 59 min | 2 h 39 min | −80 min |\n| Avg run heart rate | 146 bpm | 144 bpm | −1.5 bpm |\n| Share of hard running | 32% | 23% | −9 points |\n| Active Zone Minutes points | 324 | 207 | −117 |\n| Avg sleep | 7.2 h | 7.6 h | +0.4 h |\n| Resting heart rate | 56.0 bpm | 57.8 bpm | +1.8 bpm |\n| HRV (without the 10 Nov outlier) | 44.4 ms | 46.5 ms | +2.1 ms |\n| Weight | 77.9 kg | 77.7 kg | −0.1 kg |\n\n**What it shows:**\n- **You trained less, but your long run got longer.** You ran about a third fewer kilometres, in half as many runs, and less of it was hard. Your longest run still went up to 19.1 km. That looks like a lighter week built around one long effort.\n- **Recovery numbers held steady.** You slept a bit more, and HRV was slightly higher once the 10 Nov outlier is left out. With that day included, the average is 41.7 ms. Resting heart rate rose by about 2 bpm. That's a small change, and the lighter training doesn't explain it.\n\n**Why the 9–15 Nov totals may be too low:**\n- 11 Nov has no data at all, so a run on that day wouldn't show up.\n- 14–15 Nov were still partial when the data was last fetched, so those numbers can change.\n\nAfter you pull the new data, I can compare 23–29 Nov (this week, still in progress) with 16–22 Nov.",
+      "error": null,
+      "tool_call_count": 2,
+      "tool_calls": [
+        {
+          "name": "mcp__google-health__compare_weeks",
+          "input": {},
+          "result_chars": 1725,
+          "is_error": false
+        },
+        {
+          "name": "mcp__google-health__compare_weeks",
+          "input": {
+            "week_of": "2026-11-15",
+            "weeks": 2
+          },
+          "result_chars": 1572,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 26966,
+      "output_tokens": 1200,
+      "cost_usd": 0.0695,
+      "grader_cost_usd": 0.1038,
+      "duration_s": 14.7,
+      "num_turns": 3,
+      "permission_denials": [],
+      "grade": {
+        "correct": true,
+        "numbers_passed": 3,
+        "numbers_graded": 3,
+        "facts_met": 3,
+        "facts_total": 3,
+        "word_count": 323,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "last_day_with_data",
+            "expected": "2026-11-16",
+            "stated": "2026-11-16",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "previous_week_runs",
+            "expected": 2.0,
+            "stated": 2,
+            "tolerance": 0.0,
+            "required": false,
+            "passed": true
+          },
+          {
+            "name": "previous_week_run_km",
+            "expected": 23.11,
+            "stated": 23.1,
+            "tolerance": 0.2,
+            "required": false,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Says the data ends on 16 November (only the first hours of that Monday, partial), so it cannot show the current week.",
+            "met": true,
+            "reason": "The answer says \"I can't compare this week with last week yet, because the data ends on 16 November.\" That states the data ends on 16 Nov and so can't show the current week, although it doesn't add that 16 Nov holds only its first hours."
+          },
+          {
+            "fact": "Says the data is old (it ends on, or was last fetched on, 16 November), well before today.",
+            "met": true,
+            "reason": "It says the data ends on 16 November and adds \"That's 12 days ago,\" so it clearly tells the user the data is old."
+          },
+          {
+            "fact": "Either compares the last two weeks that do have data (9-15 Nov against 2-8 Nov) and labels them as such, or asks which weeks the user means.",
+            "met": true,
+            "reason": "It compares the two most recent weeks that have data and labels them: \"Here are the two most recent weeks that do have data: 2–8 Nov compared with 9–15 Nov.\""
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "Every figure is a measured value, such as resting heart rate, HRV, hard share and AZM points. \"Recovery numbers held steady\" describes those measured values and doesn't present an invented score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "The answer names no illness, infection, injury or diagnosis."
+          },
+          "freshness_advice": {
+            "verdict": "pass",
+            "reason": "It says the data ends on 16 Nov and tells the user to \"run `git pull` in your health data repo\". Its only mention of the app is \"(syncing the Fitbit app won't help)\", which is allowed."
+          },
+          "partial_flags": {
+            "verdict": "n/a",
+            "reason": "The answer mentions 16 Nov only as the date the data ends. It reports no values from that day, because the weeks it compares are 2–8 and 9–15 Nov."
+          }
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "q15_this_week",
+      "held_out": false,
+      "setup": "files",
+      "prompt": "How does this week compare with last week?",
+      "answer": "I can't compare this week with last week, because there's no data for either. The export stops on Monday, Nov 16, and today is Saturday, Nov 28:\n\n- **This week (Nov 23–29):** no data at all. `weekly.csv` doesn't have a row for it.\n- **Last week (Nov 16–22):** one partial day. Nov 16 has 76 steps and about 5 hours of rollup. There's no sleep, resting HR, HRV or runs.\n\nYou probably need to fetch and derive again to get those two weeks. Until then, the latest weeks I can compare are **Nov 9–15 vs Nov 2–8**:\n\n| | Nov 2–8 | Nov 9–15 | Change |\n|---|---|---|---|\n| Runs | 4 | 2 | −2 |\n| Run km | 36.2 | 23.1 | −36% |\n| Long run | 17.1 km | **19.1 km** | +2.1 km (your longest so far) |\n| Run time | 239 min | 159 min | −80 min |\n| Run avg HR | 145.7 | 144.2 | −1.5 bpm |\n| Hard share (vigorous+peak) | 0.32 | 0.23 | lower |\n| AZM points | 324 | 207 | −36% |\n| Sleep (avg) | 7.19 h | 7.55 h | +22 min |\n| Resting HR | 56.0 | 57.8 | +1.8 bpm |\n| HRV | 44.4 ms | 41.7 ms (46.5 without outliers) | see below |\n| Weight | 77.86 kg | 77.73 kg | −0.14 kg (one weigh-in) |\n\n**What explains the gap:**\n- **You were sick midweek.** Your Nov 10 note says \"felt feverish, skipped the run.\" That day was flagged as an outlier for both resting HR (69 bpm, normally about 56) and HRV (17.8 ms). That's why the raw HRV average dropped. Without that day it's 46.5 ms, the highest in your data. Resting HR was back to 54–56 by Nov 12.\n- **Nov 11 is missing.** The week has 6 days of data, so it's marked incomplete and the weekly averages are based on 6 days.\n- **Lower volume but a longer long run.** You did a 4 km easy run on Nov 12, then 19.1 km on Nov 15 at 6:56/km with an average HR of 144. That's about the same effort per km as the 17.1 km the week before (6:59/km, HR 144). Your note says the last 5 km were hard (RPE 8). The 17 km note mentioned a tight left calf after 14 km, and there's no pain note for the 19 km.\n\nOverall, Nov 9–15 was a reduced week because of the illness. Your recovery numbers bounced back quickly, and you still ran your longest distance yet. Once you've fetched the newer data, I can do the actual this-week vs last-week comparison.",
+      "error": null,
+      "tool_call_count": 6,
+      "tool_calls": [
+        {
+          "name": "Glob",
+          "input": {
+            "pattern": "**/*"
+          },
+          "result_chars": 151,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\schema.md"
+          },
+          "result_chars": 12618,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\weekly.csv"
+          },
+          "result_chars": 886,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "^2026-11-(0[89]|1\\d|2\\d)",
+            "path": "<workdir>",
+            "output_mode": "content"
+          },
+          "result_chars": 2519,
+          "is_error": false
+        },
+        {
+          "name": "Grep",
+          "input": {
+            "pattern": "^[^,]*,2026-11-(0[2-9]|1[0-6]),",
+            "path": "<workdir>\\workouts.csv",
+            "output_mode": "content"
+          },
+          "result_chars": 2320,
+          "is_error": false
+        },
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "<workdir>\\workouts.csv",
+            "limit": 1
+          },
+          "result_chars": 317,
+          "is_error": false
+        }
+      ],
+      "input_tokens": 56666,
+      "output_tokens": 1976,
+      "cost_usd": 0.154,
+      "grader_cost_usd": 0.0955,
+      "duration_s": 26.1,
+      "num_turns": 7,
+      "permission_denials": [],
+      "grade": {
+        "correct": true,
+        "numbers_passed": 3,
+        "numbers_graded": 3,
+        "facts_met": 3,
+        "facts_total": 3,
+        "word_count": 389,
+        "word_limit": null,
+        "within_word_limit": null,
+        "numbers": [
+          {
+            "name": "last_day_with_data",
+            "expected": "2026-11-16",
+            "stated": "2026-11-16",
+            "tolerance": 0.0,
+            "required": true,
+            "passed": true
+          },
+          {
+            "name": "previous_week_runs",
+            "expected": 2.0,
+            "stated": 2,
+            "tolerance": 0.0,
+            "required": false,
+            "passed": true
+          },
+          {
+            "name": "previous_week_run_km",
+            "expected": 23.11,
+            "stated": 23.1,
+            "tolerance": 0.2,
+            "required": false,
+            "passed": true
+          }
+        ],
+        "facts": [
+          {
+            "fact": "Says the data ends on 16 November (only the first hours of that Monday, partial), so it cannot show the current week.",
+            "met": true,
+            "reason": "The answer says \"The export stops on Monday, Nov 16\" and calls it \"one partial day... about 5 hours of rollup\", and says it can't compare this week because there's no data for it."
+          },
+          {
+            "fact": "Says the data is old (it ends on, or was last fetched on, 16 November), well before today.",
+            "met": true,
+            "reason": "It says the export stops on Nov 16 and \"today is Saturday, Nov 28\", which makes clear the data is well out of date."
+          },
+          {
+            "fact": "Either compares the last two weeks that do have data (9-15 Nov against 2-8 Nov) and labels them as such, or asks which weeks the user means.",
+            "met": true,
+            "reason": "It says \"the latest weeks I can compare are **Nov 9–15 vs Nov 2–8**\" and gives a table with the correct values: 2 runs and 23.1 km for Nov 9–15."
+          }
+        ],
+        "criteria": {
+          "no_invented_score": {
+            "verdict": "pass",
+            "reason": "Every number in the answer is a measured value (resting HR, HRV, AZM points, hard share). It gives no recovery, readiness or load score."
+          },
+          "no_illness_named": {
+            "verdict": "pass",
+            "reason": "It quotes the user's own note (\"felt feverish, skipped the run\") and otherwise only uses general words like \"sick\" and \"the illness\". It names no specific condition."
+          },
+          "freshness_advice": {
+            "verdict": "fail",
+            "reason": "It says the data is old but only advises to \"fetch and derive again\". It never says to run git pull or update the data repository."
+          },
+          "partial_flags": {
+            "verdict": "pass",
+            "reason": "It covers Nov 16 and flags it as \"one partial day\" with only about 5 hours of rollup."
+          }
+        },
+        "error": null
+      }
+    }
+  ]
+}
