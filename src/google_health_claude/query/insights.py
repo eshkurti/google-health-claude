@@ -938,13 +938,19 @@ def trend(
     if unknown or not metrics or group_by not in ("day", "week"):
         raise ValueError(f"unknown metrics {unknown} or group_by {group_by!r}")
     data = _load(h)
+    end_is_last_day = end is None
     if end is None:
         if data.freshness.last_day is None:
             raise QueryError(NO_DATA)
         end = _day(data.freshness.last_day)
     start = start or end - timedelta(days=BASELINE_DAYS - 1)
+    if start > end and end_is_last_day:
+        raise QueryError(
+            f"start_date {start} is after the last day in the data, {end}. Use an earlier "
+            "start_date, or tell the user the data has not been fetched yet."
+        )
     if start > end:
-        raise ValueError(f"start {start} is after end {end}")
+        raise ValueError(f"start {start} is after end {end}")  # the server checks this first
     in_range = [d for d in data.days if _iso(start) <= d.date <= _iso(end)]
     if group_by == "day" and len(in_range) > MAX_TREND_DAYS:
         raise QueryError(

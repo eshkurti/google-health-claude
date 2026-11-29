@@ -34,6 +34,14 @@ derived tables are the public interface.
   decisions and a roadmap. `pyproject.toml` gains project URLs, keywords and classifiers.
   `demo-data/` and `demo-derived/`, the quickstart's folders, are git-ignored.
 
+### Fixed
+
+- `get_trend` with a `start_date` after the last day and no `end_date` returns a message the
+  model can act on instead of an internal error.
+- A `notes.csv` saved by Excel as "CSV UTF-8" (with a byte order mark) is read. One that
+  cannot be read (not UTF-8, wrong header, short rows) gets its own message: fix the file,
+  rather than "re-run derive", which never rewrites it.
+
 ## 0.3.0 - 2026-11-28
 
 Never tagged; released as part of 1.0.0.

@@ -468,6 +468,51 @@ async def test_start_after_end(client: Client, tool: str) -> None:
     assert message == "start_date 2026-10-20 is after end_date 2026-10-10; swap them."
 
 
+async def test_get_trend_starting_after_the_data(client: Client) -> None:
+    # Without end_date the end is the last day in the data (2026-10-26), so check_order
+    # cannot see the problem; the model must still get a message it can act on.
+    result = await call(client, "get_trend", metrics=["hrv_ms"], start_date="2026-11-20")
+    assert tool_error(result, "get_trend") == (
+        "start_date 2026-11-20 is after the last day in the data, 2026-10-26. Use an earlier "
+        "start_date, or tell the user the data has not been fetched yet."
+    )
+
+
+NOTES_HEADER = "date,rpe_1_10,feeling,pain,shoes,other\r\n"
+
+
+async def test_notes_saved_with_a_byte_order_mark_are_read(tmp_path: Path) -> None:
+    # Excel's "CSV UTF-8" puts a BOM before the header.
+    folder = copy_golden(tmp_path)
+    notes = NOTES_HEADER + "2026-10-20,6,heavy legs,,,\r\n"
+    (folder / "notes.csv").write_bytes(b"\xef\xbb\xbf" + notes.encode("utf-8"))
+    async with server_over(folder) as bom:
+        answer = await ok(bom, "check_recovery", date="2026-10-20")
+    assert [n["feeling"] for n in answer["notes"]] == ["heavy legs"]
+
+
+@pytest.mark.parametrize(
+    ("content", "problem"),
+    [
+        # Excel's plain "CSV" on a German Windows writes cp1252: ü is not UTF-8.
+        ((NOTES_HEADER + "2026-10-20,6,müde,,,\r\n").encode("cp1252"), "not valid UTF-8 text"),
+        (b"Date;RPE;Feeling\r\n2026-10-20;6;ok\r\n", "header does not match the schema"),
+    ],
+)
+async def test_unreadable_notes_say_to_fix_the_file_not_to_rerun_derive(
+    tmp_path: Path, content: bytes, problem: str
+) -> None:
+    folder = copy_golden(tmp_path)
+    (folder / "notes.csv").write_bytes(content)
+    async with server_over(folder) as broken:
+        result = await call(broken, "check_recovery", date="2026-10-20")
+    assert tool_error(result, "check_recovery") == (
+        f"notes.csv could not be read ({problem}). The user writes it by hand and derive never "
+        "rewrites it: tell the user to fix it (save it as CSV UTF-8, with the header row "
+        "date,rpe_1_10,feeling,pain,shoes,other and the same number of cells in every row)."
+    )
+
+
 async def test_a_range_without_data(client: Client) -> None:
     no_data = "No data between 2026-11-01 and 2026-11-07; the data covers 2026-10-05 to 2026-10-26."
     runs = await ok(client, "get_runs", start_date="2026-11-01", end_date="2026-11-07")

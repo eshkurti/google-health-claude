@@ -24,7 +24,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from ..query import HealthData, insights, schema_markdown
+from ..query import NOTES, HealthData, insights, schema_markdown
 from ..query.insights import QueryError
 from . import responses
 from .autopull import AutoPull, PullReport
@@ -66,6 +66,11 @@ TABLE_MISSING = (
 TABLE_MALFORMED = (
     "{name} could not be read ({problem}). The files may be mid-update after a git pull: "
     "retry once; if it persists, tell the user to re-run derive."
+)
+NOTES_MALFORMED = (
+    "notes.csv could not be read ({problem}). The user writes it by hand and derive never "
+    "rewrites it: tell the user to fix it (save it as CSV UTF-8, with the header row "
+    "{header} and the same number of cells in every row)."
 )
 # query.reader's messages: "<file>.csv: <problem>", where the problem names a row and a
 # column but never a cell.
@@ -334,6 +339,10 @@ def answer(data: HealthData, pull: AutoPull, compute: Callable[[PullReport], T])
         parts = READER_ERROR.match(str(err))
         if parts is None:
             raise  # a bug, not the data: the SDK reports it without details
+        if parts["name"] == f"{NOTES.name}.csv":
+            raise ToolError(
+                NOTES_MALFORMED.format(problem=parts["problem"], header=",".join(NOTES.names))
+            ) from None
         raise ToolError(TABLE_MALFORMED.format(**parts.groupdict())) from None
 
 

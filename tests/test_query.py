@@ -87,6 +87,20 @@ def test_a_header_mismatch_names_the_file_only(tmp_path: Path) -> None:
         read_table(write(tmp_path / "weight.csv", ""), WEIGHT, WeighIn)
 
 
+def test_a_byte_order_mark_is_not_part_of_the_header(tmp_path: Path) -> None:
+    path = tmp_path / "weight.csv"
+    path.write_bytes(b"\xef\xbb\xbf" + b"timestamp_local,weight_kg,source\n2026-11-01,77.7,X\n")
+    (weigh_in,) = read_table(path, WEIGHT, WeighIn)
+    assert weigh_in.weight_kg == 77.7
+
+
+def test_text_that_is_not_utf8_names_the_file_only(tmp_path: Path) -> None:
+    path = tmp_path / "weight.csv"
+    path.write_bytes("timestamp_local,weight_kg,source\n2026-11-01,77.7,Waage ü\n".encode("cp1252"))
+    with pytest.raises(ValueError, match=r"^weight\.csv: not valid UTF-8 text$"):
+        read_table(path, WEIGHT, WeighIn)
+
+
 @pytest.mark.parametrize(
     ("line", "message"),
     [
