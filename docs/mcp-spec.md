@@ -1056,6 +1056,7 @@ Appended after the tool's own caveats. `<fetched>` is "data fetched on <last_fet
   | A git command exceeds 10 seconds | `git timed out after 10 seconds` |
   | `git rev-parse` exits non-zero | `the data folder is not in a git repository` |
   | `git status` exits non-zero | `git status failed` |
+  | `.git/index.lock` exists in the clone | `an earlier git command was interrupted and left a lock file in the data repo` |
   | `git` cannot be started (not installed, not on `PATH`) | `git could not be started` |
   | The derived folder is not a readable folder | `the data folder cannot be read` (the tool then fails with the error of section 7 anyway) |
 
@@ -1063,7 +1064,7 @@ Appended after the tool's own caveats. `<fetched>` is "data fetched on <last_fet
   fetched on 2026-10-26T04:10:00Z."
 
 Caveats and errors never contain a path or a data value. git's own output goes to the stderr
-log only: at WARNING when a command fails, at INFO when the pull succeeds (not shown at the
+log only, as git printed it (it can name the remote and the files a pull touched): at WARNING when a command fails, at INFO when the pull succeeds (not shown at the
 default level). For uncommitted changes the log gives their count, never the file names.
 
 ### 13.4 Limits
@@ -1072,8 +1073,10 @@ default level). For uncommitted changes the log gives their count, never the fil
   daily job already made. It never commits, pushes, merges or touches uncommitted changes.
 - A pull killed at the timeout is almost always still fetching (git changes the work tree only
   after the download). If it is killed while updating files, git can leave
-  `.git/index.lock`; every later attempt then fails with a caveat until the lock is removed,
-  and git's message in the log says so.
+  `.git/index.lock` and files that differ from the index. Each attempt checks for the lock
+  before `git status`, so those files are never reported as the user's uncommitted changes
+  (which would advise committing a half-applied pull): every later attempt fails with the
+  lock caveat until someone checks the clone and removes the lock.
 - Failures are not retried before the interval is over, so an offline laptop costs one
   timeout per interval at most, not one per call.
 - The first call after Claude Desktop starts waits for the pull (at most about 10 seconds per

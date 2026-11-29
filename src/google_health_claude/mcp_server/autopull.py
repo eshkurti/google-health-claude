@@ -6,9 +6,10 @@ pull when that tree has uncommitted changes (my notes.csv edits), and otherwise
 runs ``git pull --ff-only``. At most one attempt per interval and one at a time;
 every failure becomes a caveat, never an exception.
 
-Log lines name no path and no data value; git's own output goes to the stderr
-log only. This is the only module of the package that starts a process
-(tests/test_architecture.py checks it).
+This module's own log lines name no path and no data value. git's output is logged
+as git printed it, to the stderr log only: it can name the remote and the files a
+pull touched (never their content). This is the only module of the package that
+starts a process (tests/test_architecture.py checks it).
 """
 
 from __future__ import annotations
@@ -47,6 +48,7 @@ NOT_A_REPO = "the data folder is not in a git repository"
 STATUS_FAILED = "git status failed"
 NO_GIT = "git could not be started"
 UNREADABLE = "the data folder cannot be read"
+LOCKED = "an earlier git command was interrupted and left a lock file in the data repo"
 
 # Windows: no console window flashes up when Claude Desktop (a GUI app) runs git.
 NO_WINDOW: int = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -216,6 +218,11 @@ class AutoPull:
                 self._log_failure("git rev-parse", top)
                 return Problem("failed", NOT_A_REPO)
             tree = Path(top.stdout.strip())
+            if (tree / ".git" / "index.lock").exists():
+                # A pull killed while updating files leaves this lock and modified files.
+                # They are not the user's changes: never advise committing them.
+                log.warning("auto-pull: the data repo has a leftover git lock; not pulling")
+                return Problem("failed", LOCKED)
             status = self._git(["--no-optional-locks", "status", "--porcelain"], tree)
             if status.returncode != 0:
                 self._log_failure("git status", status)

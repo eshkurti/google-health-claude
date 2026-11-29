@@ -41,6 +41,9 @@ derived tables are the public interface.
 - A `notes.csv` saved by Excel as "CSV UTF-8" (with a byte order mark) is read. One that
   cannot be read (not UTF-8, wrong header, short rows) gets its own message: fix the file,
   rather than "re-run derive", which never rewrites it.
+- Auto-pull: a `.git/index.lock` left by a pull stopped at the timeout is reported as a
+  failed pull. Before, the half-updated files counted as uncommitted changes, and the
+  caveat advised committing them.
 
 ## 0.3.0 - 2026-11-28
 

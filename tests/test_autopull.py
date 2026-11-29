@@ -26,6 +26,7 @@ from google_health_claude.mcp_server import autopull, build_server
 from google_health_claude.mcp_server.autopull import (
     DIRTY,
     DISABLED,
+    LOCKED,
     NO_GIT,
     NOT_A_REPO,
     PULL_FAILED,
@@ -221,6 +222,25 @@ def test_not_a_git_repository(tmp_path: Path) -> None:
     report = puller(tmp_path, git).refresh()
     assert report.caveats(LAST_FETCH) == [failed(NOT_A_REPO)]
     assert NOT_A_REPO == "the data folder is not in a git repository"
+    assert git.commands == [REV_PARSE]
+
+
+def test_a_lock_left_by_an_interrupted_pull_is_a_failure_not_uncommitted_changes(
+    tmp_path: Path,
+) -> None:
+    # A pull killed while it updates files leaves .git/index.lock and modified files.
+    # Telling the user to commit those would commit a half-applied pull (section 13.4).
+    (tmp_path / ".git").mkdir()
+    (tmp_path / ".git" / "index.lock").write_bytes(b"")
+    git = FakeGit(
+        **{
+            "rev-parse": GitResult(0, f"{tmp_path}\n", ""),
+            "status": GitResult(0, " M derived/daily.csv\n", ""),
+        }
+    )
+    report = puller(EXPECTED, git).refresh()
+    assert report.status == "failed"
+    assert report.caveats(LAST_FETCH) == [failed(LOCKED)]
     assert git.commands == [REV_PARSE]
 
 
