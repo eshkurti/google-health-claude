@@ -102,7 +102,7 @@ What the numbers say:
   answers is close to noise.
 - What the tuning did fix: the weekly review now reports a flagged resting heart rate
   (`compare_weeks` returns `outlier_days`). Calls to `get_data_status` before other tools
-  fell from 4 to 2. (Before the tuning, the MCP setup's other miss was q01: its answer never
+  fell from 4 to 2 on the 11 tuning questions (5 to 3 over all 15). (Before the tuning, the MCP setup's other miss was q01: its answer never
   stated the weeks 5-6 pace.)
 - A finding, not fixed: a word limit stated only in the prompt was not kept. The
   `weekly_review` prompt asks for under 250 words, and the answers ran 342, 329 and 311

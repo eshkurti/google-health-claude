@@ -44,6 +44,9 @@ derived tables are the public interface.
 - Auto-pull: a `.git/index.lock` left by a pull stopped at the timeout is reported as a
   failed pull. Before, the half-updated files counted as uncommitted changes, and the
   caveat advised committing them.
+- Evals: `regrade.py` stops without writing when a grader call fails, instead of replacing
+  a stored grade with a failed one, and stored error messages are scrubbed of local paths
+  (in any letter case) like answers and tool inputs.
 
 ## 0.3.0 - 2026-11-28
 

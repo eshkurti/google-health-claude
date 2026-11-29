@@ -49,8 +49,20 @@ def scrub(text: str, *folders: Path) -> str:
             dashed(folder),  # how ~/.claude/projects names a folder (memory paths)
         }
         for spelling in sorted(spellings, key=len, reverse=True):
-            text = text.replace(spelling, label)
+            # Any case: Windows paths are case-insensitive and tools print either.
+            text = re.compile(re.escape(spelling), re.IGNORECASE).sub(label, text)
     return text
+
+
+def scrub_call(call: CallResult, workdir: Path) -> CallResult:
+    """The answer, the error and every tool input without local paths."""
+    call.answer = scrub(call.answer, workdir)
+    if call.error is not None:
+        call.error = scrub(call.error, workdir)
+    for i, tool in enumerate(call.tool_calls):
+        clean = json.loads(scrub(json.dumps(tool.input), workdir))
+        call.tool_calls[i] = claude_cli.ToolCall(tool.name, clean, tool.result_chars, tool.is_error)
+    return call
 
 
 def dashed(folder: Path) -> str:
@@ -69,15 +81,13 @@ def answer(q: Question, setup: str, opts: argparse.Namespace, transcript: Path) 
             stdout = claude_cli.run(args, q.prompt_for(setup), workdir, transcript)
             call = claude_cli.parse_stream(stdout)
         except (RuntimeError, subprocess.TimeoutExpired, json.JSONDecodeError) as err:
-            return CallResult(answer="", error=f"{type(err).__name__}: {err}")
+            # claude's stderr can name the working folder or the home folder.
+            failed = CallResult(answer="", error=f"{type(err).__name__}: {err}")
+            return scrub_call(failed, workdir)
     problem = claude_cli.isolation_problem(call, EXPECTED_SERVERS[setup])
     if problem is not None:
         call.error = f"not isolated: {problem}"
-    call.answer = scrub(call.answer, workdir)
-    for i, tool in enumerate(call.tool_calls):
-        clean = json.loads(scrub(json.dumps(tool.input), workdir))
-        call.tool_calls[i] = claude_cli.ToolCall(tool.name, clean, tool.result_chars, tool.is_error)
-    return call
+    return scrub_call(call, workdir)
 
 
 def grader_call(prompt: str, schema: dict[str, Any], opts: argparse.Namespace) -> CallResult:

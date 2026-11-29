@@ -7,6 +7,7 @@ Nothing here calls Claude; the stream-json below is written by hand in the shape
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import re
 from pathlib import Path
@@ -305,6 +306,42 @@ def test_scrub_replaces_local_paths(tmp_path: Path) -> None:
     assert "<workdir>" in clean and "~" in clean
 
 
+def test_scrub_ignores_the_case_of_a_path(tmp_path: Path) -> None:
+    # Windows paths are case-insensitive, and tools print them in either case.
+    text = f"in {str(tmp_path).upper()} and {str(Path.home()).lower()}"
+    clean = run.scrub(text, tmp_path)
+    assert clean == "in <workdir> and ~"
+
+
+def test_a_failed_answer_stores_its_error_without_local_paths(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    def failing_claude(_args: object, _prompt: str, workdir: Path, _transcript: Path) -> str:
+        raise RuntimeError(f"claude exited 1: cannot open {workdir / 'x'} under {Path.home()}")
+
+    monkeypatch.setattr(run.claude_cli, "run", failing_claude)
+    (q01,) = questions.select(questions.load(), "q01_easy_hr")
+    opts = argparse.Namespace(model="opus", effort="high")
+    call = run.answer(q01, "files", opts, tmp_path / "t.jsonl")
+    assert call.error is not None and call.error.startswith("RuntimeError: claude exited 1")
+    assert "<workdir>" in call.error and "~" in call.error
+    assert str(Path.home()).lower() not in call.error.lower()
+
+
+def test_a_scrubbed_call_has_no_local_path_in_its_answer_error_or_tool_inputs(
+    tmp_path: Path,
+) -> None:
+    where = str(tmp_path / "daily.csv")
+    call = claude_cli.CallResult(
+        answer=f"read {where}",
+        tool_calls=[claude_cli.ToolCall("Read", {"file_path": where}, 10, False)],
+        error=f"error_max_turns: last text mentioned {where}",
+    )
+    clean = run.scrub_call(call, tmp_path)
+    assert str(tmp_path) not in json.dumps(dataclasses.asdict(clean))
+    assert clean.tool_calls[0].input == {"file_path": str(Path("<workdir>") / "daily.csv")}
+
+
 # -- reports -------------------------------------------------------------------------------
 
 
@@ -411,3 +448,28 @@ def test_a_regrade_keeps_the_answer_and_rechecks_numbers_by_code(
     assert again["answer"] == "the answer" and again["tool_call_count"] == 3
     assert again["grade"]["numbers_passed"] == 4 and again["grade"]["correct"]
     assert again["grader_cost_usd"] == 0.15
+
+
+def test_a_failed_grader_call_never_overwrites_a_stored_grade(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (q01,) = questions.select(questions.load(), "q01_easy_hr")
+    stated = {n.name: v for n, v in zip(q01.numbers, [144.8, 144.4, 413, 402], strict=True)}
+    record = {
+        "id": q01.id,
+        "error": None,
+        "answer": "the answer",
+        "setup": "mcp",
+        "grader_cost_usd": 0.1,
+        "grade": grade.assemble(q01, "the answer", stated, rubric(q01)).to_json(),
+    }
+    results = {"grader_model": "opus", "grader_effort": "high", "records": [record]}
+    path = tmp_path / "run.json"
+    path.write_text(json.dumps(results), encoding="utf-8")
+    stored = path.read_text(encoding="utf-8")
+    failed = claude_cli.CallResult(answer="", error="TimeoutExpired: claude timed out")
+    monkeypatch.setattr(regrade.run, "grader_call", lambda *_args: failed)
+    with pytest.raises(SystemExit, match="grader call failed"):
+        regrade.regrade_file(path, [q01], argparse.Namespace(reason="test"))
+    assert path.read_text(encoding="utf-8") == stored
+    assert not path.with_suffix(".md").exists()

@@ -32,9 +32,13 @@ def regrade_record(
     if set(extracted) != {n.name for n in q.numbers}:
         raise SystemExit(f"{q.id}: the quantities changed; re-run the extractor instead")
     rubric = run.grader_call(grade.grade_prompt(q, record["answer"]), grade.grade_schema(q), opts)
-    graded = grade.assemble(
-        q, record["answer"], extracted, rubric.structured if rubric.error is None else None
-    )
+    if rubric.error is not None:
+        # Stop before anything is written: a failed call must not replace a stored grade.
+        raise SystemExit(
+            f"{record['setup']}/{q.id}: the grader call failed ({rubric.error}); "
+            "nothing was rewritten"
+        )
+    graded = grade.assemble(q, record["answer"], extracted, rubric.structured)
     print(f"  regraded {record['setup']}/{q.id}: correct={graded.correct}", file=sys.stderr)
     return {
         **record,
