@@ -7,6 +7,13 @@ Fetches my own Fitbit data from the Google Health API into a private git repo tw
 [![Python 3.10 to 3.15](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14%20%7C%203.15-blue)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+**Highlights**
+
+- An end-to-end pipeline from a wearable to an LLM: scheduled ingestion with retries, then deduplication and time-series cleaning (time-weighted heart rate, GPS gaps, timezone and DST handling) into [derived tables](docs/setup.md#derived-tables).
+- A read-only MCP server whose tools return computed answers, measured with an [eval](#how-well-it-answers): 15/15 correct vs 12/15 with file access only.
+- 452 tests, including byte-for-byte golden tests, plus strict mypy and CI on Python 3.10 to 3.15 and Windows ([testing](#testing-and-quality)).
+- [Privacy by design](#privacy-by-design): two repos, read-only scopes, no coordinates in any output, and real-data checks that print no values.
+
 In use on my own data since November 2026, while I train for my first marathon (Rome, 14 March 2027). Changes are in the [changelog](CHANGELOG.md).
 
 ## How it fits together
