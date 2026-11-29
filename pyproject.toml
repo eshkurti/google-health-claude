@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "google-health-claude"
-version = "0.3.0"
+version = "1.0.0"
 description = "Fetch your own Fitbit data from the Google Health API into git, derive tested tables, and let Claude query them through a local, read-only MCP server."
 readme = "README.md"
 requires-python = ">=3.10"

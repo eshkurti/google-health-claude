@@ -7,8 +7,37 @@ derived tables are the public interface.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-29
+
+First complete release: the pipeline, the query layer, the MCP server and the evals.
+Every command and option of 0.2.0 works as before. `derive/`, `fetch/`, `api/` and the
+golden files are unchanged since 0.2.0, so `derive` writes the same tables; the new
+server only reads them. (0.3.0 was never tagged; its changes are part of this release.)
+
 ### Added
 
+- `mcp [--derived DIR] [--meta PATH]`: a local, read-only MCP server for Claude Code and
+  Claude Desktop over stdio, with five tools (`get_data_status`, `check_recovery`,
+  `compare_weeks`, `get_runs`, `get_trend`), the resources `health://schema` and
+  `health://status`, and a `weekly_review` prompt. `GHC_DERIVED_DIR` and `GHC_META_PATH`
+  stand in for the flags. It needs the new optional extra: `pip install -e ".[mcp]"`.
+  The design, with an example answer of every tool pinned by a test, is in
+  `docs/mcp-spec.md`.
+- Opt-in auto-pull for the MCP server: with `GHC_AUTO_PULL=1` or `--auto-pull`, a tool
+  call first runs `git pull --ff-only` in the data repo's clone, at most once per
+  `GHC_PULL_INTERVAL_MIN` / `--pull-interval` minutes (default 30), one pull at a time.
+  It skips the pull when the work tree has uncommitted changes, never prompts, stops
+  after 10 seconds, and turns every failure into a caveat. `data_freshness` (and
+  `get_data_status`) gain `last_pull_utc` and `pull_status` (`ok`, `skipped_dirty`,
+  `failed`, `not_due`, `disabled`). Off by default; `docs/mcp-spec.md` section 13.
+- `google_health_claude.query.insights`: the answers behind the tools as pure functions
+  over `HealthData` (recovery signals against a 28-day baseline, 7-day load, week-on-week
+  changes, run selection, trends with stats).
+- `HealthData.notes()`, `HealthData.quality()`, `HealthData.has_notes()` and
+  `HealthData.last_fetch_utc()`, and `query.schema_markdown`.
+- Tests: the server in memory and as a real subprocess over stdio, on the golden data.
+  The test network guard now lets `socket.socketpair()` through (asyncio needs it on
+  Windows) while every other connection still fails.
 - `docs/adr/`: seven architecture decision records, and `docs/setup.md` for running the
   pipeline on your own data and connecting Claude (moved out of the README).
 - `tests/test_readme.py`: the README's sample output must match what the code prints on
@@ -47,39 +76,6 @@ derived tables are the public interface.
 - Evals: `regrade.py` stops without writing when a grader call fails, instead of replacing
   a stored grade with a failed one, and stored error messages are scrubbed of local paths
   (in any letter case) like answers and tool inputs.
-
-## 0.3.0 - 2026-11-28
-
-Never tagged; released as part of 1.0.0.
-
-
-Every existing command and option works as in 0.2.0, and `derive` writes the same
-tables. The new server only reads `derive`'s output.
-
-### Added
-
-- `mcp [--derived DIR] [--meta PATH]`: a local, read-only MCP server for Claude Code and
-  Claude Desktop over stdio, with five tools (`get_data_status`, `check_recovery`,
-  `compare_weeks`, `get_runs`, `get_trend`), the resources `health://schema` and
-  `health://status`, and a `weekly_review` prompt. `GHC_DERIVED_DIR` and `GHC_META_PATH`
-  stand in for the flags. It needs the new optional extra: `pip install -e ".[mcp]"`.
-  The design, with an example answer of every tool pinned by a test, is in
-  `docs/mcp-spec.md`.
-- Opt-in auto-pull for the MCP server: with `GHC_AUTO_PULL=1` or `--auto-pull`, a tool
-  call first runs `git pull --ff-only` in the data repo's clone, at most once per
-  `GHC_PULL_INTERVAL_MIN` / `--pull-interval` minutes (default 30), one pull at a time.
-  It skips the pull when the work tree has uncommitted changes, never prompts, stops
-  after 10 seconds, and turns every failure into a caveat. `data_freshness` (and
-  `get_data_status`) gain `last_pull_utc` and `pull_status` (`ok`, `skipped_dirty`,
-  `failed`, `not_due`, `disabled`). Off by default; `docs/mcp-spec.md` section 13.
-- `google_health_claude.query.insights`: the answers behind the tools as pure functions
-  over `HealthData` (recovery signals against a 28-day baseline, 7-day load, week-on-week
-  changes, run selection, trends with stats).
-- `HealthData.notes()`, `HealthData.quality()`, `HealthData.has_notes()` and
-  `HealthData.last_fetch_utc()`, and `query.schema_markdown`.
-- Tests: the server in memory and as a real subprocess over stdio, on the golden data.
-  The test network guard now lets `socket.socketpair()` through (asyncio needs it on
-  Windows) while every other connection still fails.
 
 ## [0.2.0] - 2026-11-28
 
@@ -132,6 +128,7 @@ First version, running live.
 - `derive`: CSV tables and an optional SQLite file from the raw files, offline, with
   deduplicated workouts, weigh-ins in their own table and outlier flags in `quality.csv`.
 
-[Unreleased]: https://github.com/eshkurti/google-health-claude/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/eshkurti/google-health-claude/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/eshkurti/google-health-claude/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/eshkurti/google-health-claude/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/eshkurti/google-health-claude/releases/tag/v0.1.0

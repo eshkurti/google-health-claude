@@ -1,8 +1,8 @@
 # MCP server: specification
 
-Status: implemented 2026-11-28 in 0.3.0 (approved the same day). The examples are
-pinned to the code by `tests/test_mcp_server.py`. Opt-in auto-pull (section 13) added
-2026-11-28, also in 0.3.0.
+Status: implemented 2026-11-28 (approved the same day) and released in 1.0.0. The examples
+are pinned to the code by `tests/test_mcp_server.py`. Opt-in auto-pull (section 13) added
+2026-11-28, also in 1.0.0.
 Built against: MCP spec revision 2026-07-28, Python SDK `mcp` 2.3.0 (2 Oct 2026).
 
 ## 1. Purpose
