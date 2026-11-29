@@ -54,7 +54,7 @@ Agreed in the design interview on 2026-11-28.
 | Default "today" | The latest day in the data | Deterministic, testable, and the same when hosted; every response states the date it is about. |
 | MCPB | No; documented config instead | Single user, personal data path, and MCPB's Python support is still settling. |
 | Detail switch | Only `include_splits` on `get_runs` | Splits are the one large, often unneeded block; everything else is compact already. |
-| Auto-pull (added later the same day) | Opt-in: before a tool reads the files, `git pull --ff-only` the data repo's clone, at most once per interval (default 30 minutes), never over uncommitted changes, never raising | Answers use the daily job's data without a manual `git pull`. It lives in the adapter (`mcp_server/autopull.py`), so `query` stays pure; it is off by default so the server still never touches the network unless asked. |
+| Auto-pull (added later the same day) | Opt-in: before a tool reads the files, `git pull --ff-only` the data repo's clone, at most once per interval (default 30 minutes), never over uncommitted changes, never raising | Answers use the scheduled job's data without a manual `git pull`. It lives in the adapter (`mcp_server/autopull.py`), so `query` stays pure; it is off by default so the server still never touches the network unless asked. |
 
 ## 3. Architecture
 
@@ -159,7 +159,7 @@ Pace text and seconds are presentation and belong in `mcp_server/responses.py`.
   > never zero. The last 3 days before the last fetch are partial and can still change; say so
   > when an answer depends on them, and state the date your answer is about. Active Zone
   > Minutes count double in the vigorous and peak zones; they are points, not clock minutes.
-  > New data arrives through a daily job; if it looks stale, tell the user to run git pull in
+  > New data arrives through a scheduled job; if it looks stale, tell the user to run git pull in
   > the data repo, not to sync the Fitbit app. Do not name possible illnesses or diagnoses. Say
   > which signals differ from the user's baseline and from what training load explains,
   > suggest the user note how they feel, and suggest seeing a doctor if they feel unwell. The
@@ -1070,7 +1070,7 @@ default level). For uncommitted changes the log gives their count, never the fil
 ### 13.4 Limits
 
 - The tools keep `read_only_hint: true`: a pull only fast-forwards the clone to commits the
-  daily job already made. It never commits, pushes, merges or touches uncommitted changes.
+  scheduled job already made. It never commits, pushes, merges or touches uncommitted changes.
 - A pull killed at the timeout is almost always still fetching (git changes the work tree only
   after the download). If it is killed while updating files, git can leave
   `.git/index.lock` and files that differ from the index. Each attempt checks for the lock

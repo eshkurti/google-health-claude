@@ -138,8 +138,8 @@ async def test_instructions_are_sent_at_initialize(client: Client) -> None:
     assert "health://schema" in instructions
     # Found in the headless checks of section 10.5: stale data and naming illnesses.
     assert (
-        "New data arrives through a daily job; if it looks stale, tell the user to run git pull "
-        "in the data repo, not to sync the Fitbit app."
+        "New data arrives through a scheduled job; if it looks stale, tell the user to run git "
+        "pull in the data repo, not to sync the Fitbit app."
     ) in instructions
     assert (
         "Do not name possible illnesses or diagnoses. Say which signals differ from the user's "

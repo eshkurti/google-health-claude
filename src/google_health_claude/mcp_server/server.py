@@ -46,7 +46,7 @@ INSTRUCTIONS = (
     "never zero. The last 3 days before the last fetch are partial and can still change; say so "
     "when an answer depends on them, and state the date your answer is about. Active Zone "
     "Minutes count double in the vigorous and peak zones; they are points, not clock minutes. "
-    "New data arrives through a daily job; if it looks stale, tell the user to run git pull in "
+    "New data arrives through a scheduled job; if it looks stale, tell the user to run git pull in "
     "the data repo, not to sync the Fitbit app. Do not name possible illnesses or diagnoses. "
     "Say which signals differ from the user's baseline and from what training load explains, "
     "suggest the user note how they feel, and suggest seeing a doctor if they feel unwell. "
